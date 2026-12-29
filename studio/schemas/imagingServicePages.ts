@@ -3,13 +3,16 @@ import { imagingPages, type ImagingPageKey } from "../../lib/imaging-content";
 
 function imagingServiceSchema(key: ImagingPageKey) {
   const page = imagingPages[key];
+  const hasExams = Boolean(page.examGroups);
+  const isFlyer = page.posterKind !== "photo";
   return defineType({
     name: page.pageType,
     title: page.title,
     type: "document",
     groups: [
       { name: "hero", title: "Introduction", default: true },
-      { name: "details", title: key === "fet-pet" ? "Clinical indications" : "Cardiac services" },
+      { name: "details", title: hasExams ? "Overview & preparation" : key === "fet-pet" ? "Clinical indications" : "Cardiac services" },
+      ...(hasExams ? [{ name: "exams", title: "Exam list" }] : []),
       { name: "landing", title: "Imaging landing page" },
       { name: "referral", title: "Physician referral" },
       { name: "seo", title: "Search & sharing" },
@@ -27,6 +30,17 @@ function imagingServiceSchema(key: ImagingPageKey) {
         petListingTitle: page.petListingTitle,
         petListingSubtitle: page.petListingSubtitle,
         petListingDescription: page.petListingDescription,
+      } : {}),
+      ...(hasExams ? {
+        schedulingOpen: page.schedulingOpen,
+        availabilityNote: page.availabilityNote,
+        examsTitle: page.examsTitle,
+        examsIntro: page.examsIntro,
+        examGroups: page.examGroups?.map((group, index) => ({
+          _key: `group-${index}`,
+          title: group.title,
+          exams: group.exams.map((exam, examIndex) => ({ _key: `exam-${examIndex}`, ...exam })),
+        })),
       } : {}),
       detailsTitle: page.detailsTitle,
       detailsIntro: page.detailsIntro,
@@ -49,9 +63,15 @@ function imagingServiceSchema(key: ImagingPageKey) {
       defineField({ name: "eyebrow", title: "Small introduction label", type: "string", group: "hero" }),
       defineField({ name: "title", title: "Page heading", type: "string", group: "hero", validation: (R) => R.required() }),
       defineField({ name: "intro", title: "Introduction", type: "text", group: "hero", validation: (R) => R.required() }),
-      defineField({ name: "poster", title: "Physician flyer / newsletter", type: "image", group: "hero", description: "Replaces the supplied flyer on the page and its thumbnails on the imaging landing page. The original upload is linked for full-size viewing." }),
-      defineField({ name: "posterAlt", title: "Flyer image description (accessibility)", type: "text", group: "hero" }),
-      defineField({ name: "posterCaption", title: "Flyer caption", type: "text", group: "hero" }),
+      ...(hasExams ? [
+        defineField({ name: "schedulingOpen", title: "Open for scheduling", type: "boolean", group: "hero", description: "When off, the page shows the availability note and asks visitors to call. When on, the note is hidden and the referral form buttons appear. Review the page text for “planned” wording when you turn this on." }),
+        defineField({ name: "availabilityNote", title: "Availability note", type: "text", group: "hero", rows: 3, description: "Shown only while “Open for scheduling” is off." }),
+      ] : []),
+      defineField({ name: "poster", title: isFlyer ? "Physician flyer / newsletter" : "Page photo", type: "image", group: "hero", description: isFlyer
+        ? "Replaces the supplied flyer on the page and its thumbnails on the imaging landing page. The original upload is linked for full-size viewing."
+        : "Shown at the top of the page and on its imaging landing card. Until a photo is added, the page shows a list of exam areas instead." }),
+      defineField({ name: "posterAlt", title: `${isFlyer ? "Flyer image" : "Photo"} description (accessibility)`, type: "text", group: "hero" }),
+      defineField({ name: "posterCaption", title: `${isFlyer ? "Flyer" : "Photo"} caption`, type: "text", group: "hero" }),
       defineField({ name: "leadTitle", title: "Overview heading", type: "string", group: "details" }),
       defineField({ name: "leadLabel", title: "Small overview label", type: "string", group: "details" }),
       defineField({ name: "leadBody", title: "Overview text", type: "text", group: "details" }),
@@ -59,16 +79,30 @@ function imagingServiceSchema(key: ImagingPageKey) {
         defineField({ name: "mriComparison", title: "MRI comparison text", type: "text", group: "details" }),
         defineField({ name: "petComparison", title: "FET PET comparison text", type: "text", group: "details" }),
       ] : []),
+      ...(hasExams ? [
+        defineField({ name: "examsTitle", title: "Exam list heading", type: "string", group: "exams" }),
+        defineField({ name: "examsIntro", title: "Exam list introduction", type: "text", group: "exams", rows: 3 }),
+        defineField({
+          name: "examGroups", title: "Exam groups", type: "array", group: "exams",
+          of: [{ type: "object", name: "imagingExamGroup", fields: [
+            defineField({ name: "title", title: "Group heading", type: "string", validation: (R) => R.required() }),
+            defineField({ name: "exams", title: "Exams", type: "array", of: [{ type: "object", name: "imagingExam", fields: [
+              defineField({ name: "name", title: "Exam", type: "string", validation: (R) => R.required() }),
+              defineField({ name: "note", title: "Contrast or detail (optional)", type: "string" }),
+            ], preview: { select: { title: "name", subtitle: "note" } } }] }),
+          ], preview: { select: { title: "title" } } }],
+        }),
+      ] : []),
       defineField({ name: "detailsTitle", title: "Cards section heading", type: "string", group: "details" }),
       defineField({ name: "detailsIntro", title: "Cards section introduction", type: "text", group: "details" }),
       defineField({
-        name: "details", title: key === "fet-pet" ? "Clinical indication cards" : "Cardiac service cards", type: "array", group: "details",
+        name: "details", title: hasExams ? "Preparation cards" : key === "fet-pet" ? "Clinical indication cards" : "Cardiac service cards", type: "array", group: "details",
         of: [{ type: "object", name: "imagingDetail", fields: [
           defineField({ name: "title", title: "Heading", type: "string", validation: (R) => R.required() }),
           defineField({ name: "body", title: "Text", type: "text", validation: (R) => R.required() }),
         ], preview: { select: { title: "title" } } }],
       }),
-      defineField({ name: "showFeature", title: "Show feature card", type: "boolean", group: "landing", description: "Turning this off hides the feature card only; the service page and PET-CT listing stay online." }),
+      defineField({ name: "showFeature", title: "Show feature card", type: "boolean", group: "landing", description: "Turning this off hides the feature card only; the service page stays online." }),
       defineField({ name: "featureLabel", title: "Feature badge", type: "string", group: "landing" }),
       defineField({ name: "featureTitle", title: "Feature card heading", type: "string", group: "landing" }),
       defineField({ name: "featureDescription", title: "Feature card text", type: "text", group: "landing", rows: 3 }),
@@ -91,3 +125,5 @@ function imagingServiceSchema(key: ImagingPageKey) {
 
 export const fetPetPage = imagingServiceSchema("fet-pet");
 export const cardiacImagingPage = imagingServiceSchema("cardiac-imaging");
+export const mriPage = imagingServiceSchema("mri");
+export const digitalCtPage = imagingServiceSchema("digital-ct");

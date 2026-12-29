@@ -1,13 +1,30 @@
-export type ImagingPageKey = "fet-pet" | "cardiac-imaging";
+export type ImagingPageKey = "fet-pet" | "cardiac-imaging" | "mri" | "digital-ct";
 
 export interface ImagingDetail {
   title: string;
   body: string;
 }
 
+export interface ImagingExam {
+  name: string;
+  note?: string;
+}
+
+export interface ImagingExamGroup {
+  title: string;
+  exams: ImagingExam[];
+}
+
 export interface ImagingPageContent {
   key: ImagingPageKey;
-  pageType: "fetPetPage" | "cardiacImagingPage";
+  pageType: "fetPetPage" | "cardiacImagingPage" | "mriPage" | "digitalCtPage";
+  /** Breadcrumb label. */
+  shortTitle: string;
+  relatedKey: ImagingPageKey;
+  referralHref: string;
+  /** False while a service is still being set up: shows availabilityNote and asks visitors to call instead of ordering. */
+  schedulingOpen: boolean;
+  availabilityNote?: string;
   eyebrow: string;
   title: string;
   intro: string;
@@ -18,6 +35,9 @@ export interface ImagingPageContent {
   leadLabel: string;
   mriComparison?: string;
   petComparison?: string;
+  examsTitle?: string;
+  examsIntro?: string;
+  examGroups?: ImagingExamGroup[];
   detailsTitle: string;
   detailsIntro: string;
   details: ImagingDetail[];
@@ -25,12 +45,14 @@ export interface ImagingPageContent {
   referralLabel: string;
   referralTitle: string;
   clinicalNote: string;
-  posterSrc: string;
+  /** Pages without a flyer or photo show the exam overview panel instead. */
+  posterKind: "flyer" | "newsletter" | "photo";
+  posterSrc?: string;
   posterFullSrc?: string;
-  posterWidth: number;
-  posterHeight: number;
-  posterAlt: string;
-  posterCaption: string;
+  posterWidth?: number;
+  posterHeight?: number;
+  posterAlt?: string;
+  posterCaption?: string;
   showFeature: boolean;
   featureLabel: string;
   featureTitle: string;
@@ -59,6 +81,11 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
   "fet-pet": {
     key: "fet-pet",
     pageType: "fetPetPage",
+    shortTitle: "FET PET",
+    relatedKey: "cardiac-imaging",
+    referralHref: "/referral?study=pet-fet",
+    schedulingOpen: true,
+    posterKind: "flyer",
     eyebrow: "Now available in Jupiter, Florida",
     title: "FET PET — Glioma Imaging",
     intro:
@@ -118,6 +145,11 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
   "cardiac-imaging": {
     key: "cardiac-imaging",
     pageType: "cardiacImagingPage",
+    shortTitle: "Cardiac Imaging",
+    relatedKey: "fet-pet",
+    referralHref: "/referral",
+    schedulingOpen: true,
+    posterKind: "newsletter",
     eyebrow: "Advanced imaging. Personalized care.",
     title: "Advanced Cardiac Imaging",
     intro:
@@ -168,5 +200,209 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
     featureTitle: "A clearer picture of heart health.",
     featureDescription: "Calcium scoring, CCTA, Cleerly plaque analysis and Flyrcado PET. Explore our comprehensive cardiac imaging program.",
     featureLinkLabel: "Explore Cardiac Imaging",
+  },
+  mri: {
+    key: "mri",
+    pageType: "mriPage",
+    shortTitle: "MRI",
+    relatedKey: "digital-ct",
+    referralHref: "/referral",
+    schedulingOpen: false,
+    availabilityNote:
+      "MRI protocols and scheduling are subject to final clinical validation and operational readiness. Please call to confirm whether a specific exam is available.",
+    posterKind: "photo",
+    eyebrow: "3T MRI in Jupiter, Florida",
+    title: "MRI Services",
+    intro:
+      "Florida Theranostics is bringing 3T MRI to its imaging program in Jupiter, with exams planned for the brain and spine, joints, abdomen and pelvis, prostate, breast and heart.",
+    seoTitle: "3T MRI in Jupiter, FL | Florida Theranostics",
+    seoDescription:
+      "Learn about the 3T MRI program at Florida Theranostics in Jupiter, Florida: brain, spine, joint, abdominal, prostate, breast and cardiac MRI exams.",
+    leadLabel: "About MRI",
+    leadTitle: "Detailed images, without ionizing radiation.",
+    leadBody:
+      "MRI uses a magnetic field and radio waves to create detailed images of the brain, spine, joints, organs and blood vessels. Our program is built around a 3T scanner, which has twice the magnetic field strength of a 1.5T system. Your physician and our imaging team will determine which exam fits your clinical question.",
+    examsTitle: "MRI exams",
+    examsIntro: "Exams planned for the program, grouped by area of the body. Your order will specify whether contrast is needed.",
+    examGroups: [
+      {
+        title: "Brain, spine & neurologic",
+        exams: [
+          { name: "Brain MRI", note: "Without contrast, or with and without contrast" },
+          { name: "Brain MRI with volumetrics", note: "Once validated; also with and without contrast plus volumetrics" },
+          { name: "Internal auditory canals MRI", note: "With and without contrast" },
+          { name: "Pituitary MRI", note: "With and without contrast" },
+          { name: "Orbits MRI", note: "With and without contrast" },
+          { name: "Cervical, thoracic or lumbar spine MRI", note: "Without contrast" },
+          { name: "Single spine region MRI", note: "With and without contrast" },
+          { name: "Two-region or three-region spine MRI", note: "Without contrast" },
+          { name: "MRA brain", note: "Without contrast" },
+          { name: "MRA neck", note: "Without and with contrast" },
+          { name: "MRV brain", note: "Without contrast or with contrast" },
+        ],
+      },
+      {
+        title: "Musculoskeletal & sports",
+        exams: [
+          { name: "Knee, shoulder, hip, ankle, foot, wrist, elbow or hand MRI", note: "Without contrast" },
+          { name: "Pelvis / sacroiliac joints MRI", note: "Without contrast" },
+          { name: "Thigh, calf or upper-arm soft-tissue MRI", note: "Without contrast" },
+          { name: "Joint MRI", note: "With and without IV contrast" },
+        ],
+      },
+      {
+        title: "Abdominal & pelvic",
+        exams: [
+          { name: "Abdominal MRI", note: "Without contrast, or with and without contrast" },
+          { name: "Liver MRI", note: "With and without contrast" },
+          { name: "Pancreas MRI", note: "With and without contrast" },
+          { name: "MRCP", note: "Without contrast, or with contrast-enhanced abdominal MRI" },
+          { name: "Renal mass MRI protocol" },
+          { name: "Pelvic MRI", note: "Without contrast, or with and without contrast" },
+          { name: "Female pelvis / endometriosis MRI protocol" },
+          { name: "Rectal cancer staging MRI" },
+          { name: "Combined abdomen and pelvis MRI", note: "With and without contrast" },
+        ],
+      },
+      {
+        title: "Prostate, breast & specialty",
+        exams: [
+          { name: "Multiparametric prostate MRI", note: "With and without contrast" },
+          { name: "Biparametric prostate MRI", note: "Without contrast" },
+          { name: "Bilateral breast MRI", note: "With and without contrast" },
+          { name: "Breast implant integrity MRI", note: "Without contrast" },
+          { name: "Cardiac MRI", note: "Without contrast, or with and without contrast" },
+          { name: "Cardiac MRI stress perfusion" },
+          { name: "Cardiac MRI iron quantification" },
+          { name: "Whole-body MRI screening" },
+        ],
+      },
+    ],
+    detailsTitle: "Preparing for an MRI",
+    detailsIntro: "General information for patients. Follow the specific instructions you receive for your exam.",
+    details: [
+      {
+        title: "During the scan",
+        body: "You lie on a padded table that moves into the scanner. The machine makes loud tapping and knocking sounds, so hearing protection is used. Holding still helps keep the images clear. Many MRI exams take 30 to 60 minutes, depending on the study.",
+      },
+      {
+        title: "Implants and metal",
+        body: "Tell us before your visit about any pacemaker, defibrillator, aneurysm clip, cochlear implant, nerve stimulator, other implant, or metal fragments, especially near the eyes. Bring your implant card if you have one. Some devices need extra review, and some may mean MRI is not suitable.",
+      },
+      {
+        title: "Exams with contrast",
+        body: "Some exams use a gadolinium-based contrast agent given through a vein. Let us know about kidney disease or any previous reaction to contrast. You may need a kidney function blood test first.",
+      },
+      {
+        title: "Pregnancy",
+        body: "Tell your physician and our team if you are or might be pregnant, so they can discuss the timing of the exam and whether contrast should be avoided.",
+      },
+      {
+        title: "If enclosed spaces worry you",
+        body: "Talk with your physician before the appointment. If they prescribe a sedative, arrange for someone to drive you home.",
+      },
+      {
+        title: "Your results",
+        body: "A physician interprets the images and a report goes to your referring clinician, who will discuss the findings and next steps with you.",
+      },
+    ],
+    referralLabel: "For referring physicians",
+    referralTitle: "Ask about MRI for your patient.",
+    referralIntro:
+      "Call our team to confirm exam availability or discuss a case. Please have the clinical question, relevant history, prior imaging reports and any implant details ready.",
+    clinicalNote:
+      "This page provides general information and does not replace medical advice. The referring physician and imaging team determine whether MRI is appropriate for the individual patient.",
+    showFeature: true,
+    featureLabel: "3T MRI program",
+    featureTitle: "MRI Services",
+    featureDescription: "Brain, spine, joint, abdominal, prostate, breast and cardiac MRI. See the planned exams and how to prepare.",
+    featureLinkLabel: "Explore MRI",
+  },
+  "digital-ct": {
+    key: "digital-ct",
+    pageType: "digitalCtPage",
+    shortTitle: "Digital CT",
+    relatedKey: "cardiac-imaging",
+    referralHref: "/referral",
+    schedulingOpen: true,
+    posterKind: "photo",
+    eyebrow: "160-slice CT in Jupiter, Florida",
+    title: "Digital CT Imaging",
+    intro:
+      "Our 160-slice digital CT scanner captures detailed images in a short exam, from head and neck studies to coronary CT angiography. Florida Theranostics works with your physician to provide the study you need close to home.",
+    seoTitle: "Digital CT Scans in Jupiter, FL | Florida Theranostics",
+    seoDescription:
+      "160-slice digital CT in Jupiter, Florida: head, neck, chest, abdomen, pelvis and spine CT, CT angiography, calcium scoring and coronary CTA.",
+    leadLabel: "About CT",
+    leadTitle: "Detailed images from a quick exam.",
+    leadBody:
+      "CT combines X-ray measurements taken around the body into detailed cross-sectional images. It can show bone, soft tissue, organs and blood vessels in a single study. Some exams use contrast to make blood vessels and certain tissues easier to see.",
+    examsTitle: "CT exams",
+    examsIntro: "Studies offered at our Jupiter clinic. Your physician’s order will specify the exam and whether contrast is needed.",
+    examGroups: [
+      {
+        title: "Head & neck",
+        exams: [
+          { name: "CT head / brain", note: "With or without contrast" },
+          { name: "CT neck", note: "With or without contrast" },
+        ],
+      },
+      {
+        title: "Chest, abdomen & pelvis",
+        exams: [
+          { name: "CT chest", note: "With or without contrast" },
+          { name: "CT abdomen / pelvis", note: "With or without contrast" },
+          { name: "CT lung cancer screening", note: "Low-dose chest CT" },
+        ],
+      },
+      {
+        title: "Spine, bone & extremities",
+        exams: [
+          { name: "CT spine" },
+          { name: "Musculoskeletal (bone) CT" },
+          { name: "CT extremities" },
+        ],
+      },
+      {
+        title: "Heart & blood vessels",
+        exams: [
+          { name: "Coronary artery calcium scoring" },
+          { name: "Coronary CT angiography (CCTA)" },
+          { name: "Cleerly™ coronary plaque analysis" },
+          { name: "CT angiography", note: "Neck, chest or abdomen" },
+        ],
+      },
+    ],
+    detailsTitle: "Preparing for a CT scan",
+    detailsIntro: "General information for patients. Follow the specific instructions you receive for your exam.",
+    details: [
+      {
+        title: "During the scan",
+        body: "You lie on a table that moves through a ring-shaped scanner. The technologist may ask you to hold your breath for a few seconds. The scan itself is usually brief, though preparation can add time.",
+      },
+      {
+        title: "Clothing and metal",
+        body: "Wear comfortable clothing. You may be asked to remove jewelry, eyeglasses or other metal items that could affect the images.",
+      },
+      {
+        title: "Exams with contrast",
+        body: "Tell us about any previous contrast reaction, allergies, kidney disease, diabetes, heart disease or thyroid problems, and the medicines you take. You may receive instructions about eating and drinking beforehand.",
+      },
+      {
+        title: "Radiation and pregnancy",
+        body: "CT uses X-rays. Your physician weighs the benefit of the exam against the radiation involved. Tell your physician and our team if you are or might be pregnant.",
+      },
+    ],
+    referralLabel: "Collaborative care. Clear next steps.",
+    referralTitle: "Refer a patient or discuss a case.",
+    referralIntro:
+      "Refer a patient for CT or talk with our team about which study fits the clinical question. If the exam is not listed on the referral form, enter it under “Other (specify)”.",
+    clinicalNote:
+      "This page provides general information and does not replace medical advice. The referring physician and imaging team determine whether CT is appropriate for the individual patient.",
+    showFeature: true,
+    featureLabel: "160-slice digital CT",
+    featureTitle: "Digital CT Imaging",
+    featureDescription: "Head, neck, chest, abdominal, spine and cardiac CT. See the full exam list and how to prepare.",
+    featureLinkLabel: "Explore Digital CT",
   },
 };

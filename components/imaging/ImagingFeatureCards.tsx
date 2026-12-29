@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import Container from "@/components/Container";
+import ScanMotif from "@/components/imaging/ScanMotif";
 import { IMAGING_PATH, type ImagingPageContent } from "@/lib/imaging-content";
 
 export default function ImagingFeatureCards({ pages }: { pages: ImagingPageContent[] }) {
@@ -18,7 +19,9 @@ export default function ImagingFeatureCards({ pages }: { pages: ImagingPageConte
                 <p className="text-sm leading-relaxed text-text-muted">{page.featureDescription}</p>
                 <span className="mt-5 inline-flex items-center gap-2 text-sm font-sans font-semibold text-navy">{page.featureLinkLabel}<svg className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" /></svg></span>
               </div>
-              <Image src={page.posterSrc} alt="" width={page.posterWidth} height={page.posterHeight} sizes="124px" className="h-auto w-full rounded-sm border border-navy/10 bg-white shadow-sm" />
+              {page.posterSrc
+                ? <Image src={page.posterSrc} alt="" width={page.posterWidth} height={page.posterHeight} sizes="124px" className="h-auto w-full rounded-sm border border-navy/10 bg-white shadow-sm" />
+                : <ScanMotif className="h-auto w-full" />}
             </Link>
           ))}
         </div>

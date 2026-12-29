@@ -178,7 +178,9 @@ The approved page copy and original flyers are bundled as defaults. No dataset s
 | To edit | In Sanity Studio |
 | --- | --- |
 | FET PET or Cardiac Imaging headings, overview, clinical/service cards, flyer and caption, referral instructions, or SEO | **Pages → FET PET — Glioma Imaging** or **Pages → Cardiac Imaging** |
-| Imaging landing cards: badge, heading, description, link label, and visibility | On either service document, open **Imaging landing page** |
+| MRI or Digital CT headings, exam list, preparation cards, photo, referral text, or SEO | **Pages → MRI** or **Pages → Digital CT**. Until a photo is uploaded, the page shows a list of exam areas in its place. |
+| Whether MRI is open for scheduling | **Pages → MRI → Introduction → Open for scheduling**. It is off by default, which shows the availability note and asks visitors to call. After turning it on, revise the text that says exams are planned. |
+| Imaging landing cards: badge, heading, description, link label, and visibility | On any of the four service documents, open **Imaging landing page** |
 | FET PET title, subtitle, and description in the PET-CT grid | **Pages → FET PET — Glioma Imaging → Imaging landing page**. The flyer also supplies the thumbnail. The website inserts the listing after Amyloid PET Brain. An existing FET PET item in the Molecular Imaging document takes precedence; edit that item there if one was added manually. |
 | Public physician referral email and fax | **Global → Site Settings → Contact Info**. The displayed phone and address come from the same tab. |
 | Display labels for the four new form choices | **Pages → Referral → New imaging study labels**. Study identifiers and the submission flow remain fixed. |

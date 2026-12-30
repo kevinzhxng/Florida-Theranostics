@@ -2,24 +2,31 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { client } from "@/lib/sanity";
 import { fetchOptions, siteSettingsQuery } from "./queries";
-import { IMAGING_PATH, SITE_ORIGIN, imagingPages, type ImagingPageContent, type ImagingPageKey } from "@/lib/imaging-content";
+import { IMAGING_PATH, SITE_ORIGIN, imagingPages, type ImagingHighlight, type ImagingPageContent, type ImagingPageKey } from "@/lib/imaging-content";
 import type { SiteSettings } from "@/lib/types";
 
 const textFields = [
   "eyebrow", "title", "intro", "seoTitle", "seoDescription", "leadLabel", "leadTitle", "leadBody",
-  "mriComparison", "petComparison", "detailsTitle", "detailsIntro", "referralLabel", "referralTitle",
+  "mriComparison", "petComparison", "openingNote", "availabilityNote", "examsTitle", "examsIntro", "detailsTitle", "detailsIntro", "referralLabel", "referralTitle",
   "referralIntro", "clinicalNote", "posterAlt", "posterCaption", "featureLabel", "featureTitle",
   "featureDescription", "featureLinkLabel", "petListingTitle", "petListingSubtitle", "petListingDescription",
 ] as const satisfies readonly (keyof ImagingPageContent)[];
 
 type CmsImagingPage = Partial<Record<(typeof textFields)[number], string | null>> & {
   details?: ImagingPageContent["details"] | null;
+  examGroups?: { title?: string | null; exams?: { name?: string | null; note?: string | null }[] | null }[] | null;
+  schedulingOpen?: boolean | null;
+  highlight?: Partial<Record<keyof ImagingHighlight, string | null>> | null;
+  video?: { title?: string | null; description?: string | null; src?: string | null; posterSrc?: string | null } | null;
   showFeature?: boolean | null;
   posterAsset?: { url?: string; width?: number; height?: number } | null;
 };
 
 const imagingPageQuery = `*[_id == $pageType && _type == $pageType][0] {
-  ${textFields.join(", ")}, showFeature, details[] { title, body },
+  ${textFields.join(", ")}, showFeature, schedulingOpen, details[] { title, body },
+  examGroups[] { title, exams[] { name, note } },
+  highlight { label, title, body, explainer },
+  video { title, description, "src": file.asset->url, "posterSrc": thumbnail.asset->url },
   "posterAsset": poster.asset->{url, "width": metadata.dimensions.width, "height": metadata.dimensions.height}
 }`;
 
@@ -40,6 +47,35 @@ export const getImagingPage = cache(async (key: ImagingPageKey) => {
         if (value) content[field] = value;
       }
       if (typeof data.showFeature === "boolean") content.showFeature = data.showFeature;
+      if (typeof data.schedulingOpen === "boolean") content.schedulingOpen = data.schedulingOpen;
+      if (content.highlight && data.highlight) {
+        const highlight = { ...content.highlight };
+        for (const field of ["label", "title", "body", "explainer"] as const) {
+          highlight[field] = data.highlight[field]?.trim() || highlight[field];
+        }
+        content.highlight = highlight;
+      }
+      if (content.video && data.video) {
+        const { title, description, src, posterSrc } = data.video;
+        content.video = {
+          title: title?.trim() || content.video.title,
+          description: description?.trim() || content.video.description,
+          src: src || content.video.src,
+          // The bundled still belongs to the bundled video, so a replacement video needs its own.
+          posterSrc: posterSrc ? `${posterSrc}?w=1600&fit=max` : src ? undefined : content.video.posterSrc,
+        };
+      }
+      if (data.examGroups?.length) {
+        const groups = data.examGroups.flatMap((group) => {
+          const title = group.title?.trim();
+          const exams = (group.exams ?? []).flatMap((exam) => {
+            const name = exam.name?.trim();
+            return name ? [{ name, note: exam.note?.trim() || undefined }] : [];
+          });
+          return title && exams.length ? [{ title, exams }] : [];
+        });
+        if (groups.length) content.examGroups = groups;
+      }
       if (data.details?.length) {
         const details = data.details.filter((item) => item.title?.trim() && item.body?.trim());
         if (details.length) content.details = details;
@@ -58,6 +94,7 @@ export const getImagingPage = cache(async (key: ImagingPageKey) => {
 
 export function imagingMetadata(content: ImagingPageContent): Metadata {
   const url = `${SITE_ORIGIN}${IMAGING_PATH}/${content.key}`;
+  const image = content.posterSrc ? new URL(content.posterSrc, SITE_ORIGIN).toString() : undefined;
   return {
     title: content.seoTitle,
     description: content.seoDescription,
@@ -65,8 +102,8 @@ export function imagingMetadata(content: ImagingPageContent): Metadata {
     openGraph: {
       type: "website", url, siteName: "Florida Theranostics",
       title: content.seoTitle, description: content.seoDescription,
-      images: [{ url: new URL(content.posterSrc, SITE_ORIGIN).toString(), alt: content.posterAlt }],
+      ...(image ? { images: [{ url: image, alt: content.posterAlt ?? content.title }] } : {}),
     },
-    twitter: { card: "summary_large_image", title: content.seoTitle, description: content.seoDescription, images: [new URL(content.posterSrc, SITE_ORIGIN).toString()] },
+    twitter: { card: image ? "summary_large_image" : "summary", title: content.seoTitle, description: content.seoDescription, ...(image ? { images: [image] } : {}) },
   };
 }

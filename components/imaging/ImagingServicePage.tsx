@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import Container from "@/components/Container";
 import Button from "@/components/Button";
-import { IMAGING_PATH, IMAGING_REFERRAL_EMAIL, IMAGING_REFERRAL_FAX, SITE_ORIGIN, type ImagingPageContent } from "@/lib/imaging-content";
+import ImagingVideoPlayer from "@/components/imaging/ImagingVideoPlayer";
+import ScanMotif from "@/components/imaging/ScanMotif";
+import { IMAGING_PATH, IMAGING_REFERRAL_EMAIL, IMAGING_REFERRAL_FAX, SITE_ORIGIN, imagingPages, type ImagingPageContent } from "@/lib/imaging-content";
 import type { SiteSettings } from "@/lib/types";
 
 function Arrow({ className = "" }: { className?: string }) {
@@ -10,14 +12,14 @@ function Arrow({ className = "" }: { className?: string }) {
 }
 
 export default function ImagingServicePage({ content, siteSettings }: { content: ImagingPageContent; siteSettings: SiteSettings | null }) {
-  const isFet = content.key === "fet-pet";
+  const examGroups = content.examGroups ?? [];
+  const related = imagingPages[content.relatedKey];
+  const isFlyer = content.posterKind !== "photo";
   const phone = siteSettings?.phone || "(561) 847-3797";
   const address = siteSettings?.address || "431 University Blvd.\nJupiter, FL 33458";
   const referralEmail = siteSettings?.imagingReferralEmail?.trim() || IMAGING_REFERRAL_EMAIL;
   const referralFax = siteSettings?.imagingReferralFax?.trim() || IMAGING_REFERRAL_FAX;
-  const referralHref = isFet ? "/referral?study=pet-fet" : "/referral";
-  const relatedHref = `${IMAGING_PATH}/${isFet ? "cardiac-imaging" : "fet-pet"}`;
-  const relatedTitle = isFet ? "Advanced Cardiac Imaging" : "FET PET — Glioma Imaging";
+  const phoneHref = `tel:${phone.replace(/\D/g, "")}`;
   const url = `${SITE_ORIGIN}${IMAGING_PATH}/${content.key}`;
   const structuredData = {
     "@context": "https://schema.org",
@@ -40,32 +42,62 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-sans text-text-muted">
             <Link href="/" className="hover:text-navy hover:underline">Home</Link><span aria-hidden="true">/</span>
             <Link href={IMAGING_PATH} className="hover:text-navy hover:underline">Advanced Imaging</Link><span aria-hidden="true">/</span>
-            <span aria-current="page" className="text-navy">{isFet ? "FET PET" : "Cardiac Imaging"}</span>
+            <span aria-current="page" className="text-navy">{content.shortTitle}</span>
           </nav>
           <div className="grid items-center gap-10 py-10 md:py-14 lg:grid-cols-[1.12fr_0.88fr] lg:gap-16">
             <div className="max-w-2xl">
               <p className="mb-6 inline-flex items-center gap-2 text-xs font-sans font-semibold uppercase tracking-[0.16em] text-[#276c73]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#388c8d]" aria-hidden="true" />{content.eyebrow}
               </p>
-              <h1 className="text-4xl font-serif leading-[1.12] text-navy sm:text-5xl lg:text-6xl">{content.title}</h1>
+              <h1 className="text-4xl font-serif lining-nums [text-wrap:balance] leading-[1.12] text-navy sm:text-5xl lg:text-6xl">{content.title}</h1>
+              {!content.schedulingOpen && content.openingNote && <p className="mt-4 text-lg font-sans font-medium text-[#276c73] md:text-xl">{content.openingNote}</p>}
               <div className="my-7 h-px w-16 bg-[#388c8d]" aria-hidden="true" />
               <p className="max-w-xl text-base leading-relaxed text-text-muted md:text-lg">{content.intro}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Button href={referralHref}>Refer a Patient <Arrow className="ml-3" /></Button>
+                {content.schedulingOpen
+                  ? <Button href={content.referralHref}>Refer a Patient <Arrow className="ml-3" /></Button>
+                  : <Button href={phoneHref}>Call About Availability <Arrow className="ml-3" /></Button>}
+                {content.showCallToSchedule && <Button href={phoneHref} variant="secondary">Call to Schedule</Button>}
                 <Button href="#physician-referrals" variant="secondary">Discuss a Case</Button>
               </div>
-              <p className="mt-5 text-sm font-sans text-text-muted">Physician referrals & patient inquiries: <a href={`tel:${phone.replace(/\D/g, "")}`} className="whitespace-nowrap font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy">{phone}</a></p>
+              <p className="mt-5 text-sm font-sans text-text-muted">Physician referrals & patient inquiries: <a href={phoneHref} className="whitespace-nowrap font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy">{phone}</a></p>
             </div>
-            <figure className="mx-auto w-full max-w-[390px] lg:max-w-[420px]">
-              <a href={content.posterFullSrc ?? content.posterSrc} target="_blank" rel="noopener noreferrer" className="group block overflow-hidden rounded-sm border border-navy/10 bg-white p-2 shadow-[0_16px_50px_-20px_rgba(26,35,50,0.35)] focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-4" aria-label={`View the full-size ${isFet ? "FET PET physician flyer and MRI/PET comparison" : "cardiac imaging physician newsletter"} (opens in a new tab)`}>
-                <Image src={content.posterSrc} alt={content.posterAlt} width={content.posterWidth} height={content.posterHeight} priority sizes="(max-width: 640px) 90vw, 420px" className="h-auto w-full" />
-                <span className="flex items-center justify-between gap-3 px-3 py-3 text-xs font-sans text-navy">View the full-size physician {isFet ? "flyer" : "newsletter"}<Arrow className="shrink-0 transition-transform group-hover:translate-x-1" /></span>
+            {content.posterSrc || content.highlight ? <div className="space-y-8">
+            {content.posterSrc && <figure className={`mx-auto w-full ${isFlyer ? "max-w-[390px] lg:max-w-[420px]" : "max-w-xl"}`}>
+              <a href={content.posterFullSrc ?? content.posterSrc} target="_blank" rel="noopener noreferrer" className="group block overflow-hidden rounded-sm border border-navy/10 bg-white p-2 shadow-[0_16px_50px_-20px_rgba(26,35,50,0.35)] focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-4" aria-label={`View the full-size ${content.shortTitle} ${isFlyer ? `physician ${content.posterKind}` : "photo"} (opens in a new tab)`}>
+                <Image src={content.posterSrc} alt={content.posterAlt ?? content.title} width={content.posterWidth} height={content.posterHeight} priority sizes={isFlyer ? "(max-width: 640px) 90vw, 420px" : "(max-width: 640px) 90vw, 576px"} className="h-auto w-full" />
+                {isFlyer && <span className="flex items-center justify-between gap-3 px-3 py-3 text-xs font-sans text-navy">View the full-size physician {content.posterKind}<Arrow className="shrink-0 transition-transform group-hover:translate-x-1" /></span>}
               </a>
-              <figcaption className="mt-3 text-xs leading-relaxed text-text-muted">{content.posterCaption}</figcaption>
-            </figure>
+              {content.posterCaption && <figcaption className="mt-3 text-xs leading-relaxed text-text-muted">{content.posterCaption}</figcaption>}
+            </figure>}
+            {content.highlight && <aside aria-label={content.highlight.title} className="mx-auto w-full max-w-xl bg-navy p-7 text-warm-white shadow-[0_16px_50px_-20px_rgba(26,35,50,0.5)] sm:p-9">
+              <p className="text-xs font-sans font-semibold uppercase tracking-[0.16em] text-[#9bd1cc]">{content.highlight.label}</p>
+              <h2 className="mt-4 text-3xl leading-tight">{content.highlight.title}</h2>
+              <p className="mt-4 text-base leading-relaxed text-warm-white/85">{content.highlight.body}</p>
+              <p className="mt-6 border-t border-warm-white/20 pt-6 text-base leading-relaxed text-warm-white/85">{content.highlight.explainer}</p>
+              {examGroups.length > 0 && <a href="#exams" className="mt-6 inline-flex items-center gap-2 font-sans text-sm text-[#9bd1cc] underline-offset-4 hover:underline">See the {content.examsTitle}<Arrow className="rotate-90" /></a>}
+            </aside>}
+            </div> : examGroups.length > 0 && <nav aria-label="Exam areas" className="mx-auto w-full max-w-md border border-navy/10 bg-warm-white p-6 shadow-[0_16px_50px_-20px_rgba(26,35,50,0.35)] sm:p-8">
+              <div className="mb-5 flex items-center gap-4">
+                <ScanMotif className="h-14 w-14 shrink-0" />
+                <p className="font-serif text-2xl text-navy">{content.examsTitle}</p>
+              </div>
+              <ul>
+                {examGroups.map((group, index) => <li key={group.title} className="border-t border-navy/10">
+                  <a href={`#exams-${index + 1}`} className="group flex items-center justify-between gap-4 py-4 font-sans text-sm text-navy hover:text-[#276c73] focus:outline-none focus:ring-2 focus:ring-navy">{group.title}<Arrow className="shrink-0 transition-transform group-hover:translate-x-1" /></a>
+                </li>)}
+              </ul>
+            </nav>}
           </div>
         </Container>
       </section>
+
+      {content.video && <section className="bg-navy py-14 text-warm-white md:py-20" aria-labelledby="imaging-video-title">
+        <Container>
+          <h2 id="imaging-video-title" className="mb-8 text-center text-3xl md:mb-10 md:text-4xl">{content.video.title}</h2>
+          <div className="mx-auto max-w-5xl"><ImagingVideoPlayer video={content.video} /></div>
+        </Container>
+      </section>}
 
       <section className="bg-warm-white py-14 md:py-20">
         <Container>
@@ -74,7 +106,7 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
             <div className="max-w-3xl">
               <h2 className="mb-6 text-3xl font-serif text-navy md:text-4xl">{content.leadTitle}</h2>
               <p className="text-base leading-loose text-text-muted md:text-lg">{content.leadBody}</p>
-              {isFet && <div className="mt-8 grid gap-5 border-t border-navy/15 pt-6 sm:grid-cols-2">
+              {content.mriComparison && content.petComparison && <div className="mt-8 grid gap-5 border-t border-navy/15 pt-6 sm:grid-cols-2">
                 <div><h3 className="mb-2 text-xl text-navy">MRI</h3><p className="text-sm leading-relaxed text-text-muted">{content.mriComparison}</p></div>
                 <div><h3 className="mb-2 text-xl text-navy">FET PET</h3><p className="text-sm leading-relaxed text-text-muted">{content.petComparison}</p></div>
               </div>}
@@ -82,6 +114,27 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
           </div>
         </Container>
       </section>
+
+      {examGroups.length > 0 && <section id="exams" className="scroll-mt-24 border-t border-navy/10 bg-white py-14 md:py-20" aria-labelledby="imaging-exams-title">
+        <Container>
+          <div className="mb-10 max-w-3xl">
+            <h2 id="imaging-exams-title" className="mb-4 text-3xl text-navy md:text-4xl">{content.examsTitle}</h2>
+            <p className="text-base leading-relaxed text-text-muted md:text-lg">{content.examsIntro}</p>
+            {!content.schedulingOpen && content.availabilityNote && <p className="mt-5 border-l-2 border-[#388c8d] pl-4 font-sans text-base font-medium text-navy">{content.availabilityNote}</p>}
+          </div>
+          <div className="-mb-12 md:columns-2 md:gap-16">
+            {examGroups.map((group, index) => <div key={group.title} id={`exams-${index + 1}`} className="mb-12 scroll-mt-32 break-inside-avoid">
+              <h3 className="border-b border-[#388c8d] pb-3 text-2xl text-navy">{group.title}</h3>
+              <ul>
+                {group.exams.map((exam) => <li key={exam.name} className="border-b border-navy/10 py-3.5 font-sans">
+                  <span className="block text-base text-navy">{exam.name}</span>
+                  {exam.note && <span className="mt-0.5 block text-sm text-text-muted">{exam.note}</span>}
+                </li>)}
+              </ul>
+            </div>)}
+          </div>
+        </Container>
+      </section>}
 
       <section className="border-y border-navy/10 bg-[#edf3f3] py-14 md:py-20" aria-labelledby="imaging-details-title">
         <Container>
@@ -107,11 +160,11 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
               <p className="mb-4 text-xs font-sans font-semibold uppercase tracking-[0.18em] text-[#9bd1cc]">{content.referralLabel}</p>
               <h2 className="mb-5 text-3xl md:text-4xl">{content.referralTitle}</h2>
               <p className="max-w-xl text-base leading-relaxed text-warm-white/80">{content.referralIntro}</p>
-              <Button href={referralHref} className="mt-8 !bg-warm-white !text-navy hover:!bg-white">Start a Physician Referral <Arrow className="ml-3" /></Button>
+              <Button href={content.schedulingOpen ? content.referralHref : phoneHref} className="mt-8 !bg-warm-white !text-navy hover:!bg-white">{content.schedulingOpen ? "Start a Physician Referral" : "Call About Availability"} <Arrow className="ml-3" /></Button>
             </div>
             <address className="border-t border-warm-white/20 pt-7 font-sans not-italic lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
               <p className="mb-4 text-lg font-medium">Florida Theranostics</p>
-              <a href={`tel:${phone.replace(/\D/g, "")}`} className="block text-2xl font-medium text-white hover:text-[#9bd1cc]">{phone}</a>
+              <a href={phoneHref} className="block text-2xl font-medium text-white hover:text-[#9bd1cc]">{phone}</a>
               <p className="mt-4 text-sm text-warm-white/80">Fax: <a href={`fax:${referralFax.replace(/[^+\d]/g, "")}`} className="hover:text-white">{referralFax}</a></p>
               <a href={`mailto:${referralEmail}`} className="mt-2 inline-block break-all text-sm text-[#9bd1cc] underline underline-offset-4 hover:text-white">{referralEmail}</a>
               <p className="mt-5 whitespace-pre-line text-sm leading-relaxed text-warm-white/80">{address}</p>
@@ -124,7 +177,7 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
       <section className="bg-warm-white py-9">
         <Container className="flex flex-col justify-between gap-4 sm:flex-row sm:flex-wrap">
           <Link href={IMAGING_PATH} className="inline-flex items-center gap-2 text-sm font-sans text-navy hover:underline"><Arrow className="rotate-180" />Explore all Advanced Imaging services</Link>
-          <Link href={relatedHref} className="inline-flex items-center gap-2 text-sm font-sans text-navy hover:underline">{relatedTitle}<Arrow /></Link>
+          <Link href={`${IMAGING_PATH}/${related.key}`} className="inline-flex items-center gap-2 text-sm font-sans text-navy hover:underline">{related.title}<Arrow /></Link>
         </Container>
       </section>
     </>

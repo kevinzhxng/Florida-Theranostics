@@ -7,7 +7,7 @@ import type { SiteSettings } from "@/lib/types";
 const DEFAULT_NAV_LINKS: { label: string; href: string; isExternal?: boolean }[] = [
   { label: "About Us", href: "/about-us", isExternal: false },
   { label: "Therapies", href: "/therapies", isExternal: false },
-  { label: "Molecular Imaging", href: "/molecular-imaging", isExternal: false },
+  { label: "Advanced Imaging", href: "/molecular-imaging", isExternal: false },
   { label: "Technology", href: "/technology", isExternal: false },
   { label: "Referral", href: "/referral", isExternal: false },
 ];

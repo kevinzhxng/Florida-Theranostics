@@ -95,6 +95,14 @@ export default defineConfig({
                       .id("cardiacImagingPage")
                       .child(S.document().schemaType("cardiacImagingPage").documentId("cardiacImagingPage")),
                     S.listItem()
+                      .title("MRI")
+                      .id("mriPage")
+                      .child(S.document().schemaType("mriPage").documentId("mriPage")),
+                    S.listItem()
+                      .title("CT")
+                      .id("digitalCtPage")
+                      .child(S.document().schemaType("digitalCtPage").documentId("digitalCtPage")),
+                    S.listItem()
                       .title("Technology")
                       .id("technologyPage")
                       .child(
@@ -148,6 +156,8 @@ export default defineConfig({
           { route: "/molecular-imaging", type: "molecularImagingPage" },
           { route: "/molecular-imaging/fet-pet", type: "fetPetPage" },
           { route: "/molecular-imaging/cardiac-imaging", type: "cardiacImagingPage" },
+          { route: "/molecular-imaging/mri", type: "mriPage" },
+          { route: "/molecular-imaging/digital-ct", type: "digitalCtPage" },
           { route: "/technology", type: "technologyPage" },
           { route: "/referral", type: "referralPage" },
           { route: "/contact", type: "contactPage" },

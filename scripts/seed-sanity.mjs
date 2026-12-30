@@ -101,7 +101,7 @@ async function seed() {
     navMainLinks: [
       { _type: "navLink", label: "About Us", href: "/about-us", isExternal: false },
       { _type: "navLink", label: "Therapies", href: "/therapies", isExternal: false },
-      { _type: "navLink", label: "Molecular Imaging", href: "/molecular-imaging", isExternal: false },
+      { _type: "navLink", label: "Advanced Imaging", href: "/molecular-imaging", isExternal: false },
       { _type: "navLink", label: "Technology", href: "/technology", isExternal: false },
       { _type: "navLink", label: "Referral", href: "/referral", isExternal: false },
     ],

@@ -41,6 +41,11 @@ const MOLECULAR_IMAGING_OPTIONS: { value: string; label: string; field?: keyof I
   { value: "other", label: "Other" },
 ];
 
+const MRI_CT_OPTIONS = [
+  { value: "mri", label: "MRI", field: "mriExam", placeholder: "e.g. Brain MRI, right knee" },
+  { value: "ct", label: "CT", field: "ctExam", placeholder: "e.g. CT chest, abdomen/pelvis" },
+] as const;
+
 const RADIOLIGAND_THERAPY_OPTIONS = [
   { value: "pluvicto", label: "Pluvicto (Lu-177 PSMA) with Dosimetry SPECT-CT" },
   { value: "lutathera", label: "Lutathera (Lu-177 DOTATATE) with Dosimetry SPECT-CT" },
@@ -66,6 +71,7 @@ export default function ReferralForm({
   successMessage = "Thank you. Your referral has been submitted. We will process it and contact you as needed.",
   imagingStudyLabels,
   initialStudy,
+  mriNote,
 }: {
   pageTitle?: string;
   pageSubtitle?: string;
@@ -73,6 +79,8 @@ export default function ReferralForm({
   successMessage?: string;
   imagingStudyLabels?: ImagingReferralLabels;
   initialStudy?: string;
+  /** Shown when MRI is selected before MRI is open for scheduling. */
+  mriNote?: string;
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{
@@ -103,6 +111,9 @@ export default function ReferralForm({
     physicianFax: "",
     diagnosisReason: "",
     molecularImaging: initialStudy && MOLECULAR_IMAGING_OPTIONS.some((option) => option.value === initialStudy) ? [initialStudy] : [] as string[],
+    mriCt: MRI_CT_OPTIONS.some((option) => option.value === initialStudy) ? [initialStudy as string] : [] as string[],
+    mriExam: "",
+    ctExam: "",
     radioligandTherapy: [] as string[],
     otherImaging: "",
     replyEmail: "",
@@ -221,7 +232,7 @@ export default function ReferralForm({
     }
   };
 
-  const handleCheckbox = (name: "molecularImaging" | "radioligandTherapy", value: string, checked: boolean) => {
+  const handleCheckbox = (name: "molecularImaging" | "mriCt" | "radioligandTherapy", value: string, checked: boolean) => {
     setForm((prev) => ({
       ...prev,
       [name]: checked
@@ -249,11 +260,18 @@ export default function ReferralForm({
 
     const molecularStr = form.molecularImaging.join("; ");
     const therapyStr = form.radioligandTherapy.join("; ");
-    if (!molecularStr && !therapyStr && !form.otherImaging.trim()) {
+    if (!molecularStr && !therapyStr && !form.mriCt.length && !form.otherImaging.trim()) {
       setSubmitStatus({
         type: "error",
-        message: "Please select at least one Molecular Imaging study or Radioligand Therapy.",
+        message: "Please select at least one imaging study or Radioligand Therapy.",
       });
+      setIsSubmitting(false);
+      return;
+    }
+
+    const missingExam = MRI_CT_OPTIONS.find((option) => form.mriCt.includes(option.value) && !form[option.field].trim());
+    if (missingExam) {
+      setSubmitStatus({ type: "error", message: `Please enter the requested exam or body region for ${missingExam.label}.` });
       setIsSubmitting(false);
       return;
     }
@@ -328,6 +346,9 @@ export default function ReferralForm({
         "molecularImaging",
         molecularStr + (form.otherImaging.trim() ? " | Other: " + form.otherImaging.trim() : "")
       );
+      MRI_CT_OPTIONS.forEach((option) => {
+        if (form.mriCt.includes(option.value)) body.append(option.field, form[option.field].trim());
+      });
       body.append("radioligandTherapy", therapyStr);
       if (form.replyEmail) body.append("replyEmail", form.replyEmail);
       if (RECAPTCHA_SITE_KEY) body.append("recaptchaToken", getRecaptchaToken());
@@ -366,6 +387,9 @@ export default function ReferralForm({
           physicianFax: "",
           diagnosisReason: "",
           molecularImaging: [],
+          mriCt: [],
+          mriExam: "",
+          ctExam: "",
           radioligandTherapy: [],
           otherImaging: "",
           replyEmail: "",
@@ -535,6 +559,29 @@ export default function ReferralForm({
                     <label htmlFor="diagnosisReason" className={labelClass}>Diagnosis and Reason for Order (complete details) *</label>
                     <textarea id="diagnosisReason" name="diagnosisReason" required rows={4} value={form.diagnosisReason} onChange={handleChange} className={`${inputClass} resize-none`} placeholder="Provide complete clinical details" />
                   </div>
+                  <fieldset>
+                    <legend className={labelClass}>MRI and CT</legend>
+                    <div className="space-y-3">
+                      {MRI_CT_OPTIONS.map((opt) => {
+                        const checked = form.mriCt.includes(opt.value);
+                        return (
+                          <div key={opt.value}>
+                            <label className="flex items-center gap-2 text-sm font-sans text-charcoal cursor-pointer">
+                              <input type="checkbox" checked={checked} onChange={(e) => handleCheckbox("mriCt", opt.value, e.target.checked)} className="rounded border-charcoal/30 text-navy focus:ring-navy" />
+                              <span>{opt.label}</span>
+                            </label>
+                            {checked && (
+                              <div className="mt-2 mb-4 sm:ml-6">
+                                {opt.value === "mri" && mriNote && <p className="mb-3 text-sm font-sans text-text-muted">{mriNote}</p>}
+                                <label htmlFor={opt.field} className={labelClass}>{opt.label}: requested exam or body region *</label>
+                                <input type="text" id={opt.field} name={opt.field} required maxLength={500} value={form[opt.field]} onChange={handleChange} className={inputClass} placeholder={opt.placeholder} />
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
                   <div>
                     <p className={labelClass}>Molecular Imaging</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

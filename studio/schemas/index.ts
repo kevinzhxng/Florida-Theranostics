@@ -8,7 +8,7 @@ import { molecularImagingPage } from "./molecularImagingPage";
 import { technologyPage } from "./technologyPage";
 import { referralPage } from "./referralPage";
 import { contactPage } from "./contactPage";
-import { fetPetPage, cardiacImagingPage } from "./imagingServicePages";
+import { fetPetPage, cardiacImagingPage, mriPage, digitalCtPage } from "./imagingServicePages";
 
 export const schemaTypes = [
   navLink,
@@ -24,4 +24,6 @@ export const schemaTypes = [
   contactPage,
   fetPetPage,
   cardiacImagingPage,
+  mriPage,
+  digitalCtPage,
 ];

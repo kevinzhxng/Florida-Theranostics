@@ -12,7 +12,7 @@ export const FET_PET_SERVICE: ImagingModality = {
   name: imagingPages["fet-pet"].petListingTitle ?? "FET PET — Glioma Imaging",
   subtitle: imagingPages["fet-pet"].petListingSubtitle ?? "",
   description: imagingPages["fet-pet"].petListingDescription ?? "",
-  imageSrc: imagingPages["fet-pet"].posterSrc,
+  imageSrc: imagingPages["fet-pet"].posterSrc ?? "",
   href: `${IMAGING_PATH}/fet-pet`,
 };
 

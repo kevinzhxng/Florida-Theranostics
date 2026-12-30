@@ -82,6 +82,8 @@ export async function POST(request: NextRequest) {
     const physicianFax = truncate(getString(formData, "physicianFax"), 20);
     const diagnosisReason = truncate(getString(formData, "diagnosisReason"), MAX_DIAGNOSIS_LENGTH);
     const molecularImaging = truncate(getString(formData, "molecularImaging"), MAX_FIELD_LENGTH);
+    const mriExam = truncate(getString(formData, "mriExam"), MAX_FIELD_LENGTH);
+    const ctExam = truncate(getString(formData, "ctExam"), MAX_FIELD_LENGTH);
     const radioligandTherapy = truncate(getString(formData, "radioligandTherapy"), MAX_FIELD_LENGTH);
     const replyEmail = truncate(getString(formData, "replyEmail"), 254);
 
@@ -109,9 +111,9 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    if (!radioligandTherapy && !molecularImaging) {
+    if (!radioligandTherapy && !molecularImaging && !mriExam && !ctExam) {
       return NextResponse.json(
-        { error: "Please select at least one Molecular Imaging study or Radioligand Therapy." },
+        { error: "Please select at least one imaging study or Radioligand Therapy." },
         { status: 400 }
       );
     }
@@ -162,6 +164,8 @@ export async function POST(request: NextRequest) {
         ])}
         ${formatSection("Order Details", [
           ["Diagnosis and Reason for Order", diagnosisReason],
+          ["MRI (exam or body region)", mriExam],
+          ["CT (exam or body region)", ctExam],
           ["Molecular Imaging", molecularImaging ?? undefined],
           ["Radioligand Therapy", radioligandTherapy ?? undefined],
         ])}
@@ -199,6 +203,8 @@ Fax: ${physicianFax ?? ""}
 
 ORDER DETAILS
 Diagnosis and Reason for Order: ${diagnosisReason}
+MRI (exam or body region): ${mriExam}
+CT (exam or body region): ${ctExam}
 Molecular Imaging: ${molecularImaging ?? ""}
 Radioligand Therapy: ${radioligandTherapy ?? ""}
 ${replyEmail ? `Reply-to: ${replyEmail}` : ""}

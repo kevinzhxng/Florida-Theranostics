@@ -99,7 +99,7 @@ export default defineConfig({
                       .id("mriPage")
                       .child(S.document().schemaType("mriPage").documentId("mriPage")),
                     S.listItem()
-                      .title("Digital CT")
+                      .title("CT")
                       .id("digitalCtPage")
                       .child(S.document().schemaType("digitalCtPage").documentId("digitalCtPage")),
                     S.listItem()

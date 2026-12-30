@@ -15,6 +15,14 @@ const DEFAULT_NAV_LINKS = [
   { label: "Referral", href: "/referral", isExternal: false },
 ];
 
+const IMAGING_HREF = "/molecular-imaging";
+const IMAGING_LINKS = [
+  { label: "MRI", href: `${IMAGING_HREF}/mri` },
+  { label: "CT", href: `${IMAGING_HREF}/digital-ct` },
+  { label: "Cardiac Imaging", href: `${IMAGING_HREF}/cardiac-imaging` },
+  { label: "FET PET", href: `${IMAGING_HREF}/fet-pet` },
+];
+
 export default function Header({
   siteSettings,
   topOffset,
@@ -25,6 +33,7 @@ export default function Header({
   const [scrolled, setScrolled] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isImagingOpen, setIsImagingOpen] = useState(false);
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
 
@@ -44,6 +53,7 @@ export default function Header({
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
+    setIsImagingOpen(false);
   }, [pathname]);
 
   const isLight = !isHomepage || scrolled || isHovered || isMobileMenuOpen;
@@ -98,7 +108,7 @@ export default function Header({
                 </span>
               </div>
             </Link>
-            <div className="hidden lg:flex items-center gap-6 xl:gap-8 ml-8">
+            <div className="hidden xl:flex items-center gap-8 ml-8">
               {navLinks.map((link, i) => {
                 const href = link.href ?? "#";
                 const isActive =
@@ -127,6 +137,37 @@ export default function Header({
                     </a>
                   );
                 }
+                if (href === IMAGING_HREF) {
+                  return (
+                    <div
+                      key={i}
+                      className="relative flex items-center"
+                      onPointerEnter={(e) => { if (e.pointerType === "mouse") setIsImagingOpen(true); }}
+                      onPointerLeave={(e) => { if (e.pointerType === "mouse") setIsImagingOpen(false); }}
+                      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsImagingOpen(false); }}
+                      onKeyDown={(e) => { if (e.key === "Escape") setIsImagingOpen(false); }}
+                    >
+                      <Link href={href} className={className}>{link.label}</Link>
+                      <button
+                        type="button"
+                        aria-label={`${link.label} menu`}
+                        aria-expanded={isImagingOpen}
+                        aria-controls="imaging-menu"
+                        onClick={() => setIsImagingOpen((open) => !open)}
+                        className={`ml-1 p-1 rounded-sm transition-colors ${colorClasses}`}
+                      >
+                        <svg className={`h-3.5 w-3.5 transition-transform ${isImagingOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 9l6 6 6-6" /></svg>
+                      </button>
+                      <div id="imaging-menu" className={`absolute left-0 top-full min-w-[13rem] border border-navy/10 bg-warm-white py-2 shadow-lg ${isImagingOpen ? "" : "hidden"}`}>
+                        {IMAGING_LINKS.map((item) => (
+                          <Link key={item.href} href={item.href} onClick={() => setIsImagingOpen(false)} aria-current={pathname === item.href ? "page" : undefined} className={`block px-5 py-2.5 font-sans text-sm text-charcoal hover:bg-gray-100 ${pathname === item.href ? "font-semibold" : "font-medium"}`}>
+                            {item.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                }
                 return (
                   <Link key={i} href={href} className={className}>
                     {link.label}
@@ -135,7 +176,7 @@ export default function Header({
               })}
             </div>
           </div>
-          <div className="hidden lg:flex items-center gap-6 xl:gap-8">
+          <div className="hidden xl:flex items-center gap-8">
             <a
               href={patientPortalHref}
               target="_blank"
@@ -161,7 +202,7 @@ export default function Header({
           </div>
           <button
             type="button"
-            className={`lg:hidden p-2 -mr-2 transition-colors rounded ${
+            className={`xl:hidden p-2 -mr-2 transition-colors rounded ${
               isLight ? "text-text-muted hover:text-charcoal" : "text-white/90 hover:text-white"
             }`}
             aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
@@ -182,12 +223,12 @@ export default function Header({
       </Container>
       {/* Mobile menu panel */}
       <div
-        className={`lg:hidden absolute top-full left-0 right-0 overflow-hidden transition-all duration-300 ease-out ${
+        className={`xl:hidden absolute top-full left-0 right-0 overflow-hidden transition-all duration-300 ease-out ${
           isMobileMenuOpen ? "max-h-[80vh] opacity-100" : "max-h-0 opacity-0"
         }`}
         aria-hidden={!isMobileMenuOpen}
       >
-        <div className="bg-warm-white border-b border-gray-200/50 shadow-lg">
+        <div className="max-h-[80vh] overflow-y-auto bg-warm-white border-b border-gray-200/50 shadow-lg">
           <Container className="py-4">
             <nav className="flex flex-col gap-1">
               {navLinks.map((link, i) => {
@@ -212,14 +253,24 @@ export default function Header({
                   );
                 }
                 return (
-                  <Link
-                    key={i}
-                    href={href}
-                    className={`${baseClasses} ${activeClasses}`}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    {link.label}
-                  </Link>
+                  <div key={i}>
+                    <Link
+                      href={href}
+                      className={`${baseClasses} ${activeClasses}`}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      {link.label}
+                    </Link>
+                    {href === IMAGING_HREF && (
+                      <div className="ml-4 border-l border-navy/15 pl-2">
+                        {IMAGING_LINKS.map((item) => (
+                          <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined} className={`block rounded-sm px-4 py-2.5 font-sans text-sm text-charcoal hover:bg-gray-100 ${pathname === item.href ? "font-semibold" : ""}`} onClick={() => setIsMobileMenuOpen(false)}>
+                            {item.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
               <div className="border-t border-gray-200 my-2" />

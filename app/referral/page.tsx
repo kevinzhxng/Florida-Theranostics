@@ -1,6 +1,7 @@
 import { client } from "@/lib/sanity";
 import { referralPageQuery, fetchOptions } from "@/lib/sanity/queries";
 import type { ImagingReferralLabels } from "@/lib/imaging-content";
+import { getImagingPage } from "@/lib/sanity/imaging";
 import ReferralForm from "./ReferralForm";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,11 @@ export default async function ReferralPage({ searchParams }: { searchParams?: { 
     }
   }
 
+  const { content: mri } = await getImagingPage("mri");
+  const mriNote = mri.schedulingOpen
+    ? undefined
+    : [mri.openingNote && `${mri.openingNote}.`, mri.availabilityNote].filter(Boolean).join(" ");
+
   return (
     <ReferralForm
       pageTitle={pageTitle}
@@ -40,6 +46,7 @@ export default async function ReferralPage({ searchParams }: { searchParams?: { 
       phoneNumbers={phoneNumbers}
       successMessage={successMessage}
       imagingStudyLabels={imagingStudyLabels}
+      mriNote={mriNote}
       initialStudy={typeof searchParams?.study === "string" ? searchParams.study : undefined}
     />
   );

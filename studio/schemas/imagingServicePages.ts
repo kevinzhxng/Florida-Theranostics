@@ -33,7 +33,10 @@ function imagingServiceSchema(key: ImagingPageKey) {
       } : {}),
       ...(hasExams ? {
         schedulingOpen: page.schedulingOpen,
+        openingNote: page.openingNote,
         availabilityNote: page.availabilityNote,
+        ...(page.highlight ? { highlight: page.highlight } : {}),
+        ...(page.video ? { video: { title: page.video.title, description: page.video.description } } : {}),
         examsTitle: page.examsTitle,
         examsIntro: page.examsIntro,
         examGroups: page.examGroups?.map((group, index) => ({
@@ -64,9 +67,22 @@ function imagingServiceSchema(key: ImagingPageKey) {
       defineField({ name: "title", title: "Page heading", type: "string", group: "hero", validation: (R) => R.required() }),
       defineField({ name: "intro", title: "Introduction", type: "text", group: "hero", validation: (R) => R.required() }),
       ...(hasExams ? [
-        defineField({ name: "schedulingOpen", title: "Open for scheduling", type: "boolean", group: "hero", description: "When off, the page shows the availability note and asks visitors to call. When on, the note is hidden and the referral form buttons appear. Review the page text for “planned” wording when you turn this on." }),
-        defineField({ name: "availabilityNote", title: "Availability note", type: "text", group: "hero", rows: 3, description: "Shown only while “Open for scheduling” is off." }),
+        defineField({ name: "schedulingOpen", title: "Open for scheduling", type: "boolean", group: "hero", description: "When off, the page shows the opening and availability notes and asks visitors to call. When on, both notes are hidden and the referral form buttons appear. When you turn this on, also update the page text, feature badge and search description that mention planned exams or the opening date." }),
+        defineField({ name: "openingNote", title: "Opening note", type: "string", group: "hero", description: "Shown directly under the page heading, and on the referral form when MRI is chosen, only while “Open for scheduling” is off." }),
+        defineField({ name: "availabilityNote", title: "Availability note", type: "text", group: "hero", rows: 3, description: "Shown above the exam list only while “Open for scheduling” is off." }),
       ] : []),
+      ...(page.highlight ? [defineField({ name: "highlight", title: "Scanner highlight", type: "object", group: "hero", fields: [
+        defineField({ name: "label", title: "Small label", type: "string" }),
+        defineField({ name: "title", title: "Heading", type: "string" }),
+        defineField({ name: "body", title: "Announcement", type: "text", rows: 3 }),
+        defineField({ name: "explainer", title: "Explanation for patients", type: "text", rows: 3 }),
+      ] })] : []),
+      ...(page.video ? [defineField({ name: "video", title: "Suite video", type: "object", group: "hero", fields: [
+        defineField({ name: "title", title: "Heading", type: "string" }),
+        defineField({ name: "file", title: "Replacement video", type: "file", options: { accept: "video/mp4" }, description: "Optional MP4 (H.264). Leave empty to use the video supplied with the site." }),
+        defineField({ name: "thumbnail", title: "Replacement still", type: "image", description: "Shown until a visitor presses play. Add one whenever you replace the video." }),
+        defineField({ name: "description", title: "Video description (accessibility)", type: "text", rows: 2 }),
+      ] })] : []),
       defineField({ name: "poster", title: isFlyer ? "Physician flyer / newsletter" : "Page photo", type: "image", group: "hero", description: isFlyer
         ? "Replaces the supplied flyer on the page and its thumbnails on the imaging landing page. The original upload is linked for full-size viewing."
         : "Shown at the top of the page and on its imaging landing card. Until a photo is added, the page shows a list of exam areas instead." }),

@@ -15,6 +15,20 @@ export interface ImagingExamGroup {
   exams: ImagingExam[];
 }
 
+export interface ImagingHighlight {
+  label: string;
+  title: string;
+  body: string;
+  explainer: string;
+}
+
+export interface ImagingVideo {
+  title: string;
+  src: string;
+  posterSrc?: string;
+  description: string;
+}
+
 export interface ImagingPageContent {
   key: ImagingPageKey;
   pageType: "fetPetPage" | "cardiacImagingPage" | "mriPage" | "digitalCtPage";
@@ -22,9 +36,14 @@ export interface ImagingPageContent {
   shortTitle: string;
   relatedKey: ImagingPageKey;
   referralHref: string;
-  /** False while a service is still being set up: shows availabilityNote and asks visitors to call instead of ordering. */
+  /** False while a service is still being set up: shows openingNote and availabilityNote, and asks visitors to call instead of ordering. */
   schedulingOpen: boolean;
+  /** Shown directly under the page heading while schedulingOpen is false. */
+  openingNote?: string;
   availabilityNote?: string;
+  showCallToSchedule?: boolean;
+  highlight?: ImagingHighlight;
+  video?: ImagingVideo;
   eyebrow: string;
   title: string;
   intro: string;
@@ -206,18 +225,31 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
     pageType: "mriPage",
     shortTitle: "MRI",
     relatedKey: "digital-ct",
-    referralHref: "/referral",
+    referralHref: "/referral?study=mri",
     schedulingOpen: false,
-    availabilityNote:
-      "MRI protocols and scheduling are subject to final clinical validation and operational readiness. Please call to confirm whether a specific exam is available.",
+    openingNote: "Planned opening February 1, 2027",
+    availabilityNote: "Please call to confirm availability for your specific exam.",
     posterKind: "photo",
-    eyebrow: "3T MRI in Jupiter, Florida",
-    title: "MRI Services",
+    eyebrow: "MRI at Florida Theranostics",
+    title: "3T MRI with LIVE MRI in Jupiter",
     intro:
-      "Florida Theranostics is bringing 3T MRI to its imaging program in Jupiter, with exams planned for the brain and spine, joints, abdomen and pelvis, prostate, breast and heart.",
-    seoTitle: "3T MRI in Jupiter, FL | Florida Theranostics",
+      "Florida Theranostics is bringing the United Imaging uMR Ultra 3T to its imaging program, with exams planned for the brain and spine, joints, abdomen and pelvis, prostate, breast and heart.",
+    highlight: {
+      label: "LIVE MRI",
+      title: "A first in North and South America",
+      body: "United Imaging has confirmed that Florida Theranostics is the first site in North and South America to install the uMR Ultra 3T with LIVE MRI.",
+      explainer:
+        "For select exams, LIVE MRI captures images as parts of the body move, giving your doctor a view of how they work in motion.",
+    },
+    video: {
+      title: "Take a look inside our immersive MRI suite",
+      src: "/videos/mri-suite.mp4",
+      posterSrc: "/images/imaging-features/mri-suite-poster.jpg",
+      description: "MRI scanner in a room where the walls and ceiling change between ocean, beach, forest and space scenes.",
+    },
+    seoTitle: "3T MRI with LIVE MRI in Jupiter, FL | Florida Theranostics",
     seoDescription:
-      "Learn about the 3T MRI program at Florida Theranostics in Jupiter, Florida: brain, spine, joint, abdominal, prostate, breast and cardiac MRI exams.",
+      "3T MRI with LIVE MRI at Florida Theranostics in Jupiter, Florida. Planned opening February 1, 2027. See the planned exams and how to prepare.",
     leadLabel: "About MRI",
     leadTitle: "Detailed images, without ionizing radiation.",
     leadBody:
@@ -279,7 +311,7 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
       },
     ],
     detailsTitle: "Preparing for an MRI",
-    detailsIntro: "General information for patients. Follow the specific instructions you receive for your exam.",
+    detailsIntro: "Please follow the preparation instructions our team provides for your specific exam. The information below is general.",
     details: [
       {
         title: "During the scan",
@@ -287,7 +319,7 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
       },
       {
         title: "Implants and metal",
-        body: "Tell us before your visit about any pacemaker, defibrillator, aneurysm clip, cochlear implant, nerve stimulator, other implant, or metal fragments, especially near the eyes. Bring your implant card if you have one. Some devices need extra review, and some may mean MRI is not suitable.",
+        body: "If you have a pacemaker, defibrillator, aneurysm clip, cochlear implant, nerve stimulator or any other implant, please call us before your appointment and have your implant card or device details available. Tell us about metal fragments too, especially near the eyes. Some devices need extra review, and some may mean MRI is not suitable.",
       },
       {
         title: "Exams with contrast",
@@ -295,7 +327,7 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
       },
       {
         title: "Pregnancy",
-        body: "Tell your physician and our team if you are or might be pregnant, so they can discuss the timing of the exam and whether contrast should be avoided.",
+        body: "Tell us before your exam if you are or might be pregnant. Your physician and our team can then discuss the timing of the exam and whether contrast should be avoided.",
       },
       {
         title: "If enclosed spaces worry you",
@@ -313,24 +345,25 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
     clinicalNote:
       "This page provides general information and does not replace medical advice. The referring physician and imaging team determine whether MRI is appropriate for the individual patient.",
     showFeature: true,
-    featureLabel: "3T MRI program",
-    featureTitle: "MRI Services",
+    featureLabel: "Planned opening February 1, 2027",
+    featureTitle: "3T MRI with LIVE MRI",
     featureDescription: "Brain, spine, joint, abdominal, prostate, breast and cardiac MRI. See the planned exams and how to prepare.",
     featureLinkLabel: "Explore MRI",
   },
   "digital-ct": {
     key: "digital-ct",
     pageType: "digitalCtPage",
-    shortTitle: "Digital CT",
+    shortTitle: "CT",
     relatedKey: "cardiac-imaging",
-    referralHref: "/referral",
+    referralHref: "/referral?study=ct",
     schedulingOpen: true,
+    showCallToSchedule: true,
     posterKind: "photo",
     eyebrow: "160-slice CT in Jupiter, Florida",
-    title: "Digital CT Imaging",
+    title: "CT Imaging",
     intro:
       "Our 160-slice digital CT scanner captures detailed images in a short exam, from head and neck studies to coronary CT angiography. Florida Theranostics works with your physician to provide the study you need close to home.",
-    seoTitle: "Digital CT Scans in Jupiter, FL | Florida Theranostics",
+    seoTitle: "CT Scans in Jupiter, FL | Florida Theranostics",
     seoDescription:
       "160-slice digital CT in Jupiter, Florida: head, neck, chest, abdomen, pelvis and spine CT, CT angiography, calcium scoring and coronary CTA.",
     leadLabel: "About CT",
@@ -374,7 +407,7 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
       },
     ],
     detailsTitle: "Preparing for a CT scan",
-    detailsIntro: "General information for patients. Follow the specific instructions you receive for your exam.",
+    detailsIntro: "Please follow the preparation instructions our team provides for your specific exam. The information below is general.",
     details: [
       {
         title: "During the scan",
@@ -390,19 +423,19 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
       },
       {
         title: "Radiation and pregnancy",
-        body: "CT uses X-rays. Your physician weighs the benefit of the exam against the radiation involved. Tell your physician and our team if you are or might be pregnant.",
+        body: "CT uses X-rays. Your physician weighs the benefit of the exam against the radiation involved. Tell us before your exam if you are or might be pregnant.",
       },
     ],
     referralLabel: "Collaborative care. Clear next steps.",
     referralTitle: "Refer a patient or discuss a case.",
     referralIntro:
-      "Refer a patient for CT or talk with our team about which study fits the clinical question. If the exam is not listed on the referral form, enter it under “Other (specify)”.",
+      "Refer a patient for CT or talk with our team about which study fits the clinical question. On the referral form, choose CT and enter the requested exam or body region.",
     clinicalNote:
       "This page provides general information and does not replace medical advice. The referring physician and imaging team determine whether CT is appropriate for the individual patient.",
     showFeature: true,
     featureLabel: "160-slice digital CT",
-    featureTitle: "Digital CT Imaging",
+    featureTitle: "CT Imaging",
     featureDescription: "Head, neck, chest, abdominal, spine and cardiac CT. See the full exam list and how to prepare.",
-    featureLinkLabel: "Explore Digital CT",
+    featureLinkLabel: "Explore CT",
   },
 };

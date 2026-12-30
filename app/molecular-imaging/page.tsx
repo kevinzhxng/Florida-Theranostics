@@ -36,7 +36,7 @@ const DEFAULT_SPECT_CT = [
 ];
 
 export default async function MolecularImagingPage() {
-  const servicePages = Promise.all([getImagingPage("fet-pet"), getImagingPage("cardiac-imaging"), getImagingPage("mri"), getImagingPage("digital-ct")]);
+  const servicePages = Promise.all([getImagingPage("fet-pet"), getImagingPage("cardiac-imaging"), getImagingPage("mri"), getImagingPage("digital-ct"), getImagingPage("pet-ct"), getImagingPage("spect-ct")]);
   let heroTitle = "Advanced Molecular PET Imaging Solutions";
   let heroBody = "Florida Theranostics specializes in state-of-the-art molecular imaging solutions, including our renowned molecular PET scan. We offer advanced diagnostic and therapeutic services for comprehensive cancer treatment and management.\n\nWe proudly partner with oncology experts and primary doctors to optimize therapy and improve patient outcomes.";
   let heroImageSrc = "/images/Ultrafast-PET-Imaging.webp";
@@ -116,7 +116,7 @@ export default async function MolecularImagingPage() {
     }
   }
 
-  const [{ content: fet }, { content: cardiac }, { content: mri }, { content: ct }] = await servicePages;
+  const [{ content: fet }, { content: cardiac }, { content: mri }, { content: ct }, { content: petCt }, { content: spectCt }] = await servicePages;
   petCtModalities = withFetPetService(petCtModalities, {
     ...FET_PET_SERVICE,
     name: fet.petListingTitle ?? FET_PET_SERVICE.name,
@@ -138,7 +138,7 @@ export default async function MolecularImagingPage() {
           </Container>
         </ScrollReveal>
       </Section>
-      <ImagingFeatureCards pages={[fet, cardiac, mri, ct]} />
+      <ImagingFeatureCards pages={[fet, cardiac, mri, ct, petCt, spectCt]} />
       <Section className="py-10 md:py-14 bg-warm-white">
         <ScrollReveal>
           <Container>

@@ -1,4 +1,4 @@
-export type ImagingPageKey = "fet-pet" | "cardiac-imaging" | "mri" | "digital-ct";
+export type ImagingPageKey = "fet-pet" | "cardiac-imaging" | "mri" | "digital-ct" | "pet-ct" | "spect-ct";
 
 export interface ImagingDetail {
   title: string;
@@ -8,10 +8,16 @@ export interface ImagingDetail {
 export interface ImagingExam {
   name: string;
   note?: string;
+  /** Small marker beside the name, such as "SPECT/CT". */
+  tag?: string;
+  /** The exam's own page, if it has one. */
+  href?: string;
 }
 
 export interface ImagingExamGroup {
   title: string;
+  /** Applies to every exam in the group. */
+  note?: string;
   exams: ImagingExam[];
 }
 
@@ -31,7 +37,7 @@ export interface ImagingVideo {
 
 export interface ImagingPageContent {
   key: ImagingPageKey;
-  pageType: "fetPetPage" | "cardiacImagingPage" | "mriPage" | "digitalCtPage";
+  pageType: "fetPetPage" | "cardiacImagingPage" | "mriPage" | "digitalCtPage" | "petCtPage" | "spectCtPage";
   /** Breadcrumb label. */
   shortTitle: string;
   relatedKey: ImagingPageKey;
@@ -60,6 +66,8 @@ export interface ImagingPageContent {
   detailsTitle: string;
   detailsIntro: string;
   details: ImagingDetail[];
+  /** Adds a link to the first detail card whose heading contains `match`, so it survives CMS edits to the cards. */
+  detailLink?: { match: string; label: string; href: string };
   referralIntro: string;
   referralLabel: string;
   referralTitle: string;
@@ -201,6 +209,7 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
         body: "Rest and stress PET imaging with flurpiridaz F 18 evaluates myocardial perfusion in adults with known or suspected coronary artery disease. It helps the physician assess blood flow and evaluate myocardial ischemia and infarction.",
       },
     ],
+    detailLink: { match: "flyrcado", label: "See cardiac PET on our PET/CT page", href: `${IMAGING_PATH}/pet-ct#exams-3` },
     referralLabel: "Collaborative care. Clear next steps.",
     referralTitle: "Refer a patient or discuss a case.",
     referralIntro:
@@ -437,5 +446,195 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
     featureTitle: "CT Imaging",
     featureDescription: "Head, neck, chest, abdominal, spine and cardiac CT. See the full exam list and how to prepare.",
     featureLinkLabel: "Explore CT",
+  },
+  "pet-ct": {
+    key: "pet-ct",
+    pageType: "petCtPage",
+    shortTitle: "PET/CT",
+    relatedKey: "spect-ct",
+    referralHref: "/referral",
+    schedulingOpen: true,
+    showCallToSchedule: true,
+    posterKind: "photo",
+    eyebrow: "PET/CT in Jupiter, Florida",
+    title: "PET/CT Imaging",
+    intro:
+      "PET/CT shows how tissues are working as well as where they are. Florida Theranostics offers PET/CT for cancer, brain and memory, and heart imaging on our uMI Panorama scanner, and works with your physician to provide the exam you need.",
+    seoTitle: "PET/CT Scans in Jupiter, FL | Florida Theranostics",
+    seoDescription:
+      "PET/CT in Jupiter, Florida: FDG, PSMA, Cerianna, DOTATATE and Pixclara FET PET, amyloid and tau brain PET, and FLYRCADO cardiac PET.",
+    leadLabel: "About PET/CT",
+    leadTitle: "Function and anatomy in one visit.",
+    leadBody:
+      "Before a PET scan, you receive a small amount of a radioactive tracer. Each tracer is chosen for a specific purpose, such as following how cells use sugar or attaching to a target found on certain cancer cells. The PET images show where the tracer collects, and the CT images show the anatomy around it.",
+    examsTitle: "PET/CT exams",
+    examsIntro: "Exams are grouped by clinical use. Your physician’s order will specify the exam.",
+    examGroups: [
+      {
+        title: "Cancer imaging",
+        exams: [
+          { name: "FDG PET/CT", note: "Cancer staging and treatment response" },
+          { name: "PSMA PET/CT", note: "Prostate cancer" },
+          { name: "Cerianna™ PET/CT", note: "Estrogen receptor (ER)-positive breast cancer" },
+          { name: "Pixclara™ FET PET", note: "Glioma", href: `${IMAGING_PATH}/fet-pet` },
+          { name: "DOTATATE PET/CT", note: "Neuroendocrine tumors" },
+        ],
+      },
+      {
+        title: "Brain & memory imaging",
+        exams: [
+          { name: "Amyloid PET", note: "Shows amyloid plaques, for Alzheimer’s disease evaluation" },
+          { name: "Tau PET", note: "Shows tau tangles, for Alzheimer’s disease evaluation" },
+        ],
+      },
+      {
+        title: "Cardiac imaging",
+        exams: [
+          { name: "FLYRCADO™ (flurpiridaz F 18) cardiac PET", note: "Myocardial perfusion imaging, which evaluates blood flow to the heart muscle", href: `${IMAGING_PATH}/cardiac-imaging` },
+        ],
+      },
+    ],
+    detailsTitle: "Preparing for a PET/CT scan",
+    detailsIntro: "Please follow the preparation instructions our team provides for your specific exam. The information below is general.",
+    details: [
+      {
+        title: "During your visit",
+        body: "The tracer is usually given through a vein. Most exams then include a waiting period while it travels through the body. For the scan, you lie still on a table that moves through a ring-shaped scanner. Our team will tell you how long to plan for.",
+      },
+      {
+        title: "FDG PET/CT",
+        body: "You will usually need to go several hours without food, though plain water is allowed. You may also be asked to avoid strenuous exercise the day before. Blood sugar can affect the images, so our team may check it before the scan. Other PET exams have their own instructions.",
+      },
+      {
+        title: "Cardiac PET",
+        body: "Please follow our team’s instructions on caffeine, food and medications before your exam. Cardiac PET compares blood flow at rest and under stress, using medicine or exercise.",
+      },
+      {
+        title: "Diabetes",
+        body: "If you have diabetes, tell us when scheduling so we can give you instructions for your exam. Please check with our team before changing any medications.",
+      },
+      {
+        title: "Clothing and jewelry",
+        body: "Wear warm, comfortable clothing and leave jewelry at home. You may be asked to remove metal items that could affect the images.",
+      },
+      {
+        title: "Pregnancy and breastfeeding",
+        body: "Let us know when scheduling if you are pregnant, might be pregnant or are breastfeeding, so we can provide instructions for your specific study.",
+      },
+    ],
+    referralLabel: "Collaborative care. Clear next steps.",
+    referralTitle: "Refer a patient or discuss a case.",
+    referralIntro:
+      "Refer a patient for PET/CT or talk with our team about which exam fits the clinical question. Please include the diagnosis, relevant history and recent imaging reports with the referral.",
+    clinicalNote:
+      "This page provides general information and does not replace medical advice. The referring physician and imaging team determine whether PET/CT is appropriate for the individual patient.",
+    posterSrc: "/images/imaging-features/pet-ct-scanner.jpg",
+    posterWidth: 860,
+    posterHeight: 573,
+    posterAlt: "The uMI Panorama PET/CT scanner at Florida Theranostics.",
+    posterCaption: "Our uMI Panorama PET/CT scanner in Jupiter.",
+    showFeature: true,
+    featureLabel: "PET/CT",
+    featureTitle: "PET/CT Imaging",
+    featureDescription: "Cancer, brain and memory, and cardiac PET. Find the right exam by clinical use and see how to prepare.",
+    featureLinkLabel: "Explore PET/CT",
+  },
+  "spect-ct": {
+    key: "spect-ct",
+    pageType: "spectCtPage",
+    shortTitle: "SPECT/CT",
+    relatedKey: "pet-ct",
+    referralHref: "/referral",
+    schedulingOpen: true,
+    showCallToSchedule: true,
+    posterKind: "photo",
+    eyebrow: "SPECT/CT in Jupiter, Florida",
+    title: "SPECT/CT Imaging",
+    intro:
+      "Our VERITON-CT scanner combines nuclear medicine images with CT. Florida Theranostics uses it for diagnostic studies and for imaging after radiopharmaceutical treatment.",
+    highlight: {
+      label: "Our scanner",
+      title: "VERITON-CT",
+      body: "The VERITON-CT is a digital SPECT/CT scanner with detectors positioned all the way around the patient. It can image the whole body in 3D in under 30 minutes.",
+      explainer:
+        "An 80 cm opening gives you more room during the scan. Your visit may take longer than the scan itself, because some studies include a wait after the tracer is given.",
+    },
+    seoTitle: "SPECT/CT & Nuclear Medicine in Jupiter, FL | Florida Theranostics",
+    seoDescription:
+      "SPECT/CT on the VERITON-CT scanner in Jupiter, Florida. Nuclear medicine studies of the brain, heart, bones and thyroid, and post-treatment imaging.",
+    leadLabel: "About SPECT/CT",
+    leadTitle: "See where a tracer goes, and exactly where that is.",
+    leadBody:
+      "Nuclear medicine studies use a small amount of a radioactive tracer that collects in a particular organ or tissue. SPECT builds a 3D picture of the tracer, and CT adds the anatomy around it. Together they help your physician see how an area is working and pinpoint its location.",
+    examsTitle: "SPECT/CT and nuclear medicine studies",
+    examsIntro: "Every study on our VERITON-CT uses SPECT/CT, which combines the nuclear medicine scan with CT. Your physician’s order will specify the study.",
+    examGroups: [
+      {
+        title: "Diagnostic nuclear medicine studies",
+        exams: [
+          { name: "DaTscan™", note: "Parkinsonian syndrome evaluation", tag: "SPECT/CT" },
+          { name: "Cardiac amyloid scan (Tc-99m PYP)", note: "Cardiac amyloidosis evaluation", tag: "SPECT/CT" },
+          { name: "Whole-body bone scan", tag: "SPECT/CT" },
+          { name: "Targeted bone scan", note: "Lumbar spine", tag: "SPECT/CT" },
+          { name: "Thyroid uptake and scan", note: "Thyroid function, nodules and goiter", tag: "SPECT/CT" },
+          { name: "Thyroid whole-body scan", tag: "SPECT/CT" },
+          { name: "Parathyroid sestamibi", note: "Locates an overactive parathyroid gland", tag: "SPECT/CT" },
+        ],
+      },
+      {
+        title: "Post-treatment imaging",
+        note: "Dosimetry when performed",
+        exams: [
+          { name: "After Pluvicto® (Lu-177 PSMA)", tag: "SPECT/CT" },
+          { name: "After Lutathera® (Lu-177 DOTATATE)", tag: "SPECT/CT" },
+          { name: "After Xofigo® (Ra-223)", tag: "SPECT/CT" },
+          { name: "After radioiodine (I-131)", tag: "SPECT/CT" },
+        ],
+      },
+    ],
+    detailsTitle: "Preparing for your study",
+    detailsIntro: "Please follow the preparation instructions our team provides for your specific exam. The information below is general.",
+    details: [
+      {
+        title: "During your visit",
+        body: "Depending on the study, the tracer is given through a vein or by mouth. The wait before imaging can be minutes or hours, and some studies need a return visit. Wear comfortable clothing and leave jewelry at home. For the scan, you lie still on a table inside the scanner.",
+      },
+      {
+        title: "Medications and supplements",
+        body: "Tell us about all medications, vitamins and supplements you take. Please check with our team before changing or stopping any of them.",
+      },
+      {
+        title: "DaTscan",
+        body: "Some medications and supplements can affect DaTscan results. Tell us what you take when scheduling, and our team will give you instructions for your scan.",
+      },
+      {
+        title: "Thyroid studies",
+        body: "Tell us when scheduling about any thyroid medications, iodine supplements and recent CT scans with iodinated contrast. These can affect the results. Please check with our team before changing any medications.",
+      },
+      {
+        title: "Imaging after treatment",
+        body: "These scans show where the treatment has collected in your body. When dosimetry is performed, the images are used to estimate the radiation dose received. Your care team will tell you when to return for imaging.",
+      },
+      {
+        title: "Pregnancy and breastfeeding",
+        body: "Let us know when scheduling if you are pregnant, might be pregnant or are breastfeeding, so we can provide instructions for your specific study.",
+      },
+    ],
+    referralLabel: "Collaborative care. Clear next steps.",
+    referralTitle: "Refer a patient or discuss a case.",
+    referralIntro:
+      "Refer a patient for SPECT/CT or talk with our team about which study fits the clinical question. If a study is not listed on the referral form, choose Other and enter its name.",
+    clinicalNote:
+      "This page provides general information and does not replace medical advice. The referring physician and imaging team determine which study is appropriate for the individual patient.",
+    posterSrc: "/images/imaging-features/spect-ct-scanner.jpg",
+    posterWidth: 882,
+    posterHeight: 588,
+    posterAlt: "The VERITON-CT SPECT/CT scanner at Florida Theranostics.",
+    posterCaption: "Our VERITON-CT scanner in Jupiter.",
+    showFeature: true,
+    featureLabel: "VERITON-CT scanner",
+    featureTitle: "SPECT/CT Imaging",
+    featureDescription: "Diagnostic nuclear medicine studies and post-treatment imaging. See the study list and how to prepare.",
+    featureLinkLabel: "Explore SPECT/CT",
   },
 };

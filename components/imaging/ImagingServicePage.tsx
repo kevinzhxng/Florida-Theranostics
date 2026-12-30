@@ -128,6 +128,7 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
           <div className="-mb-12 md:columns-2 md:gap-16">
             {examGroups.map((group, index) => <div key={group.title} id={`exams-${index + 1}`} className="mb-12 scroll-mt-32 break-inside-avoid">
               <h3 className="border-b border-[#388c8d] pb-3 text-2xl text-navy">{group.title}</h3>
+              {group.note && <p className="border-b border-navy/10 py-3.5 font-sans text-sm text-text-muted">{group.note}</p>}
               <ul>
                 {group.exams.map((exam) => <li key={exam.name} className="border-b border-navy/10 py-3.5 font-sans">
                   <span className="flex items-start justify-between gap-4 text-base text-navy">

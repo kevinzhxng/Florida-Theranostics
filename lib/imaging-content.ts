@@ -16,6 +16,8 @@ export interface ImagingExam {
 
 export interface ImagingExamGroup {
   title: string;
+  /** Applies to every exam in the group. */
+  note?: string;
   exams: ImagingExam[];
 }
 
@@ -500,24 +502,24 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
         body: "The tracer is usually given through a vein. Most exams then include a waiting period while it travels through the body. For the scan, you lie still on a table that moves through a ring-shaped scanner. Our team will tell you how long to plan for.",
       },
       {
-        title: "Eating and drinking",
-        body: "Instructions depend on the exam. FDG PET/CT usually requires several hours without food, with plain water allowed. Other PET exams have different instructions, so please check with our team before you fast.",
-      },
-      {
-        title: "Diabetes and blood sugar",
-        body: "Blood sugar can affect FDG images. If you have diabetes, tell us when you schedule so your physician and our team can plan your meals and medicines. Do not change your medicines on your own.",
-      },
-      {
-        title: "Activity and clothing",
-        body: "For FDG PET/CT, you may be asked to avoid strenuous exercise the day before. Wear warm, comfortable clothing and leave jewelry at home.",
+        title: "FDG PET/CT",
+        body: "You will usually need to go several hours without food, though plain water is allowed. You may also be asked to avoid strenuous exercise the day before. Blood sugar can affect the images, so our team may check it before the scan. Other PET exams have their own instructions.",
       },
       {
         title: "Cardiac PET",
-        body: "Cardiac PET compares blood flow at rest and under stress, using medicine or exercise. Ask us beforehand about caffeine, food and any medicines you take.",
+        body: "Please follow our team’s instructions on caffeine, food and medications before your exam. Cardiac PET compares blood flow at rest and under stress, using medicine or exercise.",
+      },
+      {
+        title: "Diabetes",
+        body: "If you have diabetes, tell us when scheduling so we can give you instructions for your exam. Please check with our team before changing any medications.",
+      },
+      {
+        title: "Clothing and jewelry",
+        body: "Wear warm, comfortable clothing and leave jewelry at home. You may be asked to remove metal items that could affect the images.",
       },
       {
         title: "Pregnancy and breastfeeding",
-        body: "PET/CT involves radiation. Tell us before your exam if you are or might be pregnant, or if you are breastfeeding.",
+        body: "Let us know when scheduling if you are pregnant, might be pregnant or are breastfeeding, so we can provide instructions for your specific study.",
       },
     ],
     referralLabel: "Collaborative care. Clear next steps.",
@@ -549,7 +551,7 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
     eyebrow: "SPECT/CT in Jupiter, Florida",
     title: "SPECT/CT Imaging",
     intro:
-      "Our VERITON-CT scanner combines nuclear medicine images with CT. Florida Theranostics uses it for diagnostic studies and for imaging after radioligand treatment.",
+      "Our VERITON-CT scanner combines nuclear medicine images with CT. Florida Theranostics uses it for diagnostic studies and for imaging after radiopharmaceutical treatment.",
     highlight: {
       label: "Our scanner",
       title: "VERITON-CT",
@@ -565,27 +567,28 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
     leadBody:
       "Nuclear medicine studies use a small amount of a radioactive tracer that collects in a particular organ or tissue. SPECT builds a 3D picture of the tracer, and CT adds the anatomy around it. Together they help your physician see how an area is working and pinpoint its location.",
     examsTitle: "SPECT/CT and nuclear medicine studies",
-    examsIntro: "Studies marked SPECT/CT combine the nuclear medicine scan with CT. Your physician’s order will specify the study.",
-    // Only studies the clinic's own site or referral form already names as SPECT-CT carry the tag. The client still has to confirm the rest.
+    examsIntro: "Every study on our VERITON-CT uses SPECT/CT, which combines the nuclear medicine scan with CT. Your physician’s order will specify the study.",
     examGroups: [
       {
         title: "Diagnostic nuclear medicine studies",
         exams: [
-          { name: "DaTscan™", note: "Parkinsonian syndrome evaluation" },
+          { name: "DaTscan™", note: "Parkinsonian syndrome evaluation", tag: "SPECT/CT" },
           { name: "Cardiac amyloid scan (Tc-99m PYP)", note: "Cardiac amyloidosis evaluation", tag: "SPECT/CT" },
           { name: "Whole-body bone scan", tag: "SPECT/CT" },
-          { name: "Targeted bone scan", note: "Lumbar spine" },
+          { name: "Targeted bone scan", note: "Lumbar spine", tag: "SPECT/CT" },
           { name: "Thyroid uptake and scan", note: "Thyroid function, nodules and goiter", tag: "SPECT/CT" },
-          { name: "Thyroid whole-body scan" },
-          { name: "Parathyroid sestamibi scan", note: "Locates an overactive parathyroid gland", tag: "SPECT/CT" },
+          { name: "Thyroid whole-body scan", tag: "SPECT/CT" },
+          { name: "Parathyroid sestamibi", note: "Locates an overactive parathyroid gland", tag: "SPECT/CT" },
         ],
       },
       {
         title: "Post-treatment imaging",
+        note: "Dosimetry when performed",
         exams: [
-          { name: "After Pluvicto® (Lu-177 PSMA)", note: "With dosimetry", tag: "SPECT/CT" },
-          { name: "After Lutathera® (Lu-177 DOTATATE)", note: "With dosimetry", tag: "SPECT/CT" },
-          { name: "After radioiodine (I-131)", note: "With dosimetry", tag: "SPECT/CT" },
+          { name: "After Pluvicto® (Lu-177 PSMA)", tag: "SPECT/CT" },
+          { name: "After Lutathera® (Lu-177 DOTATATE)", tag: "SPECT/CT" },
+          { name: "After Xofigo® (Ra-223)", tag: "SPECT/CT" },
+          { name: "After radioiodine (I-131)", tag: "SPECT/CT" },
         ],
       },
     ],
@@ -594,27 +597,27 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
     details: [
       {
         title: "During your visit",
-        body: "Depending on the study, the tracer is given through a vein or by mouth. The wait before imaging can be minutes or hours, and some studies need a return visit. For the scan, you lie still on a table inside the scanner.",
+        body: "Depending on the study, the tracer is given through a vein or by mouth. The wait before imaging can be minutes or hours, and some studies need a return visit. Wear comfortable clothing and leave jewelry at home. For the scan, you lie still on a table inside the scanner.",
       },
       {
-        title: "Medicines and supplements",
-        body: "Tell us about all medicines, vitamins and supplements you take. Some can affect the results of certain studies, including DaTscan. Do not stop a medicine unless your physician tells you to.",
+        title: "Medications and supplements",
+        body: "Tell us about all medications, vitamins and supplements you take. Please check with our team before changing or stopping any of them.",
+      },
+      {
+        title: "DaTscan",
+        body: "Some medications and supplements can affect DaTscan results. Tell us what you take when scheduling, and our team will give you instructions for your scan.",
       },
       {
         title: "Thyroid studies",
-        body: "Thyroid medicines, iodine supplements and a recent scan with iodine contrast can affect the results. Tell us about these when you schedule.",
+        body: "Tell us when scheduling about any thyroid medications, iodine supplements and recent CT scans with iodinated contrast. These can affect the results. Please check with our team before changing any medications.",
       },
       {
         title: "Imaging after treatment",
-        body: "These scans show where the treatment has collected in your body. Dosimetry uses the images to estimate the radiation dose received. Your care team will tell you when to return for imaging.",
-      },
-      {
-        title: "Clothing and metal",
-        body: "Wear comfortable clothing and leave jewelry at home. You may be asked to remove metal items that could affect the images.",
+        body: "These scans show where the treatment has collected in your body. When dosimetry is performed, the images are used to estimate the radiation dose received. Your care team will tell you when to return for imaging.",
       },
       {
         title: "Pregnancy and breastfeeding",
-        body: "These studies involve radiation. Tell us before your exam if you are or might be pregnant, or if you are breastfeeding.",
+        body: "Let us know when scheduling if you are pregnant, might be pregnant or are breastfeeding, so we can provide instructions for your specific study.",
       },
     ],
     referralLabel: "Collaborative care. Clear next steps.",

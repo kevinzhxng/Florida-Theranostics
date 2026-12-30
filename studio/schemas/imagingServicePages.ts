@@ -42,6 +42,7 @@ function imagingServiceSchema(key: ImagingPageKey) {
         examGroups: page.examGroups?.map((group, index) => ({
           _key: `group-${index}`,
           title: group.title,
+          note: group.note,
           exams: group.exams.map((exam, examIndex) => ({ _key: `exam-${examIndex}`, ...exam })),
         })),
       } : {}),
@@ -102,6 +103,7 @@ function imagingServiceSchema(key: ImagingPageKey) {
           name: "examGroups", title: "Exam groups", type: "array", group: "exams",
           of: [{ type: "object", name: "imagingExamGroup", fields: [
             defineField({ name: "title", title: "Group heading", type: "string", validation: (R) => R.required() }),
+            defineField({ name: "note", title: "Group note (optional)", type: "string", description: "Shown once under the heading. Applies to every exam in the group." }),
             defineField({ name: "exams", title: "Exams", type: "array", of: [{ type: "object", name: "imagingExam", fields: [
               defineField({ name: "name", title: "Exam", type: "string", validation: (R) => R.required() }),
               defineField({ name: "note", title: "Contrast or detail (optional)", type: "string" }),

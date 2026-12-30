@@ -1,8 +1,22 @@
-export type ImagingPageKey = "fet-pet" | "cardiac-imaging" | "mri" | "digital-ct" | "pet-ct" | "spect-ct";
+import { petExamPages } from "./pet-exam-content";
+
+export type PetExamKey = "psma-pet" | "amyloid-pet" | "tau-pet" | "cerianna-pet" | "fdg-pet";
+export type ImagingPageKey = "fet-pet" | "cardiac-imaging" | "mri" | "digital-ct" | "pet-ct" | "spect-ct" | PetExamKey;
 
 export interface ImagingDetail {
   title: string;
   body: string;
+}
+
+/** A clinical use card, with an optional link to a related page. */
+export interface ImagingUse extends ImagingDetail {
+  linkLabel?: string;
+  href?: string;
+}
+
+export interface ImagingGlanceItem {
+  label: string;
+  value: string;
 }
 
 export interface ImagingExam {
@@ -37,10 +51,12 @@ export interface ImagingVideo {
 
 export interface ImagingPageContent {
   key: ImagingPageKey;
-  pageType: "fetPetPage" | "cardiacImagingPage" | "mriPage" | "digitalCtPage" | "petCtPage" | "spectCtPage";
+  pageType: "fetPetPage" | "cardiacImagingPage" | "mriPage" | "digitalCtPage" | "petCtPage" | "spectCtPage" | "psmaPetPage" | "amyloidPetPage" | "tauPetPage" | "ceriannaPetPage" | "fdgPetPage";
   /** Breadcrumb label. */
   shortTitle: string;
   relatedKey: ImagingPageKey;
+  /** The overview page this exam belongs to, if any. */
+  parentKey?: ImagingPageKey;
   referralHref: string;
   /** False while a service is still being set up: shows openingNote and availabilityNote, and asks visitors to call instead of ordering. */
   schedulingOpen: boolean;
@@ -63,6 +79,12 @@ export interface ImagingPageContent {
   examsTitle?: string;
   examsIntro?: string;
   examGroups?: ImagingExamGroup[];
+  glanceTitle?: string;
+  /** Short facts panel beside the introduction. */
+  glance?: ImagingGlanceItem[];
+  usesTitle?: string;
+  usesIntro?: string;
+  uses?: ImagingUse[];
   detailsTitle: string;
   detailsIntro: string;
   details: ImagingDetail[];
@@ -81,10 +103,10 @@ export interface ImagingPageContent {
   posterAlt?: string;
   posterCaption?: string;
   showFeature: boolean;
-  featureLabel: string;
-  featureTitle: string;
-  featureDescription: string;
-  featureLinkLabel: string;
+  featureLabel?: string;
+  featureTitle?: string;
+  featureDescription?: string;
+  featureLinkLabel?: string;
   petListingTitle?: string;
   petListingSubtitle?: string;
   petListingDescription?: string;
@@ -105,6 +127,7 @@ export const imagingReferralStudies = [
 export type ImagingReferralLabels = Partial<Record<(typeof imagingReferralStudies)[number]["field"], string>>;
 
 export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
+  ...petExamPages,
   "fet-pet": {
     key: "fet-pet",
     pageType: "fetPetPage",
@@ -473,9 +496,9 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
       {
         title: "Cancer imaging",
         exams: [
-          { name: "FDG PET/CT", note: "Cancer staging and treatment response" },
-          { name: "PSMA PET/CT", note: "Prostate cancer" },
-          { name: "Cerianna™ PET/CT", note: "Estrogen receptor (ER)-positive breast cancer" },
+          { name: "FDG PET/CT", note: "Cancer staging and treatment response", href: `${IMAGING_PATH}/fdg-pet` },
+          { name: "PSMA PET/CT", note: "Prostate cancer", href: `${IMAGING_PATH}/psma-pet` },
+          { name: "Cerianna™ PET/CT", note: "Estrogen receptor (ER)-positive breast cancer", href: `${IMAGING_PATH}/cerianna-pet` },
           { name: "Pixclara™ FET PET", note: "Glioma", href: `${IMAGING_PATH}/fet-pet` },
           { name: "DOTATATE PET/CT", note: "Neuroendocrine tumors" },
         ],
@@ -483,8 +506,8 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
       {
         title: "Brain & memory imaging",
         exams: [
-          { name: "Amyloid PET", note: "Shows amyloid plaques, for Alzheimer’s disease evaluation" },
-          { name: "Tau PET", note: "Shows tau tangles, for Alzheimer’s disease evaluation" },
+          { name: "Amyloid PET", note: "Shows amyloid plaques, for Alzheimer’s disease evaluation", href: `${IMAGING_PATH}/amyloid-pet` },
+          { name: "Tau PET", note: "Shows tau tangles, for Alzheimer’s disease evaluation", href: `${IMAGING_PATH}/tau-pet` },
         ],
       },
       {

@@ -19,6 +19,8 @@ const IMAGING_HREF = "/molecular-imaging";
 const IMAGING_LINKS = [
   { label: "MRI", href: `${IMAGING_HREF}/mri` },
   { label: "CT", href: `${IMAGING_HREF}/digital-ct` },
+  { label: "PET/CT", href: `${IMAGING_HREF}/pet-ct` },
+  { label: "SPECT/CT", href: `${IMAGING_HREF}/spect-ct` },
   { label: "Cardiac Imaging", href: `${IMAGING_HREF}/cardiac-imaging` },
   { label: "FET PET", href: `${IMAGING_HREF}/fet-pet` },
 ];

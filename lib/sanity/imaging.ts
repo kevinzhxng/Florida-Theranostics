@@ -14,7 +14,7 @@ const textFields = [
 
 type CmsImagingPage = Partial<Record<(typeof textFields)[number], string | null>> & {
   details?: ImagingPageContent["details"] | null;
-  examGroups?: { title?: string | null; exams?: { name?: string | null; note?: string | null }[] | null }[] | null;
+  examGroups?: { title?: string | null; exams?: { name?: string | null; note?: string | null; tag?: string | null; href?: string | null }[] | null }[] | null;
   schedulingOpen?: boolean | null;
   highlight?: Partial<Record<keyof ImagingHighlight, string | null>> | null;
   video?: { title?: string | null; description?: string | null; src?: string | null; posterSrc?: string | null } | null;
@@ -24,7 +24,7 @@ type CmsImagingPage = Partial<Record<(typeof textFields)[number], string | null>
 
 const imagingPageQuery = `*[_id == $pageType && _type == $pageType][0] {
   ${textFields.join(", ")}, showFeature, schedulingOpen, details[] { title, body },
-  examGroups[] { title, exams[] { name, note } },
+  examGroups[] { title, exams[] { name, note, tag, href } },
   highlight { label, title, body, explainer },
   video { title, description, "src": file.asset->url, "posterSrc": thumbnail.asset->url },
   "posterAsset": poster.asset->{url, "width": metadata.dimensions.width, "height": metadata.dimensions.height}
@@ -70,7 +70,7 @@ export const getImagingPage = cache(async (key: ImagingPageKey) => {
           const title = group.title?.trim();
           const exams = (group.exams ?? []).flatMap((exam) => {
             const name = exam.name?.trim();
-            return name ? [{ name, note: exam.note?.trim() || undefined }] : [];
+            return name ? [{ name, note: exam.note?.trim() || undefined, tag: exam.tag?.trim() || undefined, href: exam.href?.trim() || undefined }] : [];
           });
           return title && exams.length ? [{ title, exams }] : [];
         });

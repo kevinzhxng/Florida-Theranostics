@@ -31,6 +31,7 @@ const MOLECULAR_IMAGING_OPTIONS: { value: string; label: string; field?: keyof I
   { value: "pet-psma", label: "PET-CT Specialty – PSMA" },
   { value: "pet-dotatate", label: "PET-CT Specialty – DOTATATE" },
   { value: "pet-amyloid", label: "PET-CT Specialty – Amyloid PET (Alzheimer's)" },
+  { value: "pet-tau", label: "PET-CT Specialty – Tau PET (Alzheimer's)" },
   fetPetStudy,
   { value: "pet-cerianna", label: "PET-CT Specialty – Cerianna (ER+ Breast Cancer)" },
   { value: "pet-flurpiridaz", label: "PET-CT Specialty – Flurpiridaz (Cardiac PET)" },

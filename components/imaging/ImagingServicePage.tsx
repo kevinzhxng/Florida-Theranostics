@@ -14,6 +14,8 @@ function Arrow({ className = "" }: { className?: string }) {
 export default function ImagingServicePage({ content, siteSettings }: { content: ImagingPageContent; siteSettings: SiteSettings | null }) {
   const examGroups = content.examGroups ?? [];
   const related = imagingPages[content.relatedKey];
+  const showExamNav = !content.highlight && examGroups.length > 0;
+  const linkedDetail = content.detailLink ? content.details.findIndex((detail) => detail.title.toLowerCase().includes(content.detailLink!.match)) : -1;
   const isFlyer = content.posterKind !== "photo";
   const phone = siteSettings?.phone || "(561) 847-3797";
   const address = siteSettings?.address || "431 University Blvd.\nJupiter, FL 33458";
@@ -62,7 +64,7 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
               </div>
               <p className="mt-5 text-sm font-sans text-text-muted">Physician referrals & patient inquiries: <a href={phoneHref} className="whitespace-nowrap font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy">{phone}</a></p>
             </div>
-            {content.posterSrc || content.highlight ? <div className="space-y-8">
+            {(content.posterSrc || content.highlight || showExamNav) && <div className="space-y-8">
             {content.posterSrc && <figure className={`mx-auto w-full ${isFlyer ? "max-w-[390px] lg:max-w-[420px]" : "max-w-xl"}`}>
               <a href={content.posterFullSrc ?? content.posterSrc} target="_blank" rel="noopener noreferrer" className="group block overflow-hidden rounded-sm border border-navy/10 bg-white p-2 shadow-[0_16px_50px_-20px_rgba(26,35,50,0.35)] focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-4" aria-label={`View the full-size ${content.shortTitle} ${isFlyer ? `physician ${content.posterKind}` : "photo"} (opens in a new tab)`}>
                 <Image src={content.posterSrc} alt={content.posterAlt ?? content.title} width={content.posterWidth} height={content.posterHeight} priority sizes={isFlyer ? "(max-width: 640px) 90vw, 420px" : "(max-width: 640px) 90vw, 576px"} className="h-auto w-full" />
@@ -77,7 +79,7 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
               <p className="mt-6 border-t border-warm-white/20 pt-6 text-base leading-relaxed text-warm-white/85">{content.highlight.explainer}</p>
               {examGroups.length > 0 && <a href="#exams" className="mt-6 inline-flex items-center gap-2 font-sans text-sm text-[#9bd1cc] underline-offset-4 hover:underline">See the {content.examsTitle}<Arrow className="rotate-90" /></a>}
             </aside>}
-            </div> : examGroups.length > 0 && <nav aria-label="Exam areas" className="mx-auto w-full max-w-md border border-navy/10 bg-warm-white p-6 shadow-[0_16px_50px_-20px_rgba(26,35,50,0.35)] sm:p-8">
+            {showExamNav && <nav aria-label="Exam areas" className="mx-auto w-full max-w-md border border-navy/10 bg-warm-white p-6 shadow-[0_16px_50px_-20px_rgba(26,35,50,0.35)] sm:p-8">
               <div className="mb-5 flex items-center gap-4">
                 <ScanMotif className="h-14 w-14 shrink-0" />
                 <p className="font-serif text-2xl text-navy">{content.examsTitle}</p>
@@ -88,6 +90,7 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
                 </li>)}
               </ul>
             </nav>}
+            </div>}
           </div>
         </Container>
       </section>
@@ -127,7 +130,10 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
               <h3 className="border-b border-[#388c8d] pb-3 text-2xl text-navy">{group.title}</h3>
               <ul>
                 {group.exams.map((exam) => <li key={exam.name} className="border-b border-navy/10 py-3.5 font-sans">
-                  <span className="block text-base text-navy">{exam.name}</span>
+                  <span className="flex items-start justify-between gap-4 text-base text-navy">
+                    {exam.href ? <Link href={exam.href} className="group inline-flex items-center gap-2 underline decoration-navy/30 underline-offset-4 hover:decoration-navy focus:outline-none focus:ring-2 focus:ring-navy">{exam.name}<Arrow className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" /></Link> : exam.name}
+                    {exam.tag && <span className="mt-0.5 shrink-0 rounded-sm bg-[#edf3f3] px-2 py-0.5 text-xs font-medium text-[#276c73]">{exam.tag}</span>}
+                  </span>
                   {exam.note && <span className="mt-0.5 block text-sm text-text-muted">{exam.note}</span>}
                 </li>)}
               </ul>
@@ -147,6 +153,7 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
               <span className="mb-5 block text-xs font-sans font-medium tracking-widest text-[#276c73]">{String(index + 1).padStart(2, "0")}</span>
               <h3 className="mb-4 text-2xl text-navy">{detail.title}</h3>
               <p className="text-base leading-relaxed text-text-muted">{detail.body}</p>
+              {content.detailLink && index === linkedDetail && <Link href={content.detailLink.href} className="mt-5 inline-flex items-center gap-2 font-sans text-sm font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy">{content.detailLink.label}<Arrow className="shrink-0" /></Link>}
             </article>)}
           </div>
           <p className="mt-8 max-w-3xl text-sm leading-relaxed text-text-muted">{content.clinicalNote}</p>

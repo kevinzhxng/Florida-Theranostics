@@ -85,7 +85,7 @@ function imagingServiceSchema(key: ImagingPageKey) {
       ] })] : []),
       defineField({ name: "poster", title: isFlyer ? "Physician flyer / newsletter" : "Page photo", type: "image", group: "hero", description: isFlyer
         ? "Replaces the supplied flyer on the page and its thumbnails on the imaging landing page. The original upload is linked for full-size viewing."
-        : "Shown at the top of the page and on its imaging landing card. Until a photo is added, the page shows a list of exam areas instead." }),
+        : "Shown at the top of the page and on its imaging landing card. On the page, the list of exam areas appears below it unless the page has a scanner highlight." }),
       defineField({ name: "posterAlt", title: `${isFlyer ? "Flyer image" : "Photo"} description (accessibility)`, type: "text", group: "hero" }),
       defineField({ name: "posterCaption", title: `${isFlyer ? "Flyer" : "Photo"} caption`, type: "text", group: "hero" }),
       defineField({ name: "leadTitle", title: "Overview heading", type: "string", group: "details" }),
@@ -105,6 +105,8 @@ function imagingServiceSchema(key: ImagingPageKey) {
             defineField({ name: "exams", title: "Exams", type: "array", of: [{ type: "object", name: "imagingExam", fields: [
               defineField({ name: "name", title: "Exam", type: "string", validation: (R) => R.required() }),
               defineField({ name: "note", title: "Contrast or detail (optional)", type: "string" }),
+              defineField({ name: "tag", title: "Tag (optional)", type: "string", description: "Short marker shown beside the exam, such as SPECT/CT." }),
+              defineField({ name: "href", title: "Link to its own page (optional)", type: "string", description: "Only for an exam that has its own page, for example /molecular-imaging/fet-pet.", validation: (R) => R.regex(/^(\/|https:\/\/)/, { name: "address starting with / or https://" }) }),
             ], preview: { select: { title: "name", subtitle: "note" } } }] }),
           ], preview: { select: { title: "title" } } }],
         }),
@@ -143,3 +145,5 @@ export const fetPetPage = imagingServiceSchema("fet-pet");
 export const cardiacImagingPage = imagingServiceSchema("cardiac-imaging");
 export const mriPage = imagingServiceSchema("mri");
 export const digitalCtPage = imagingServiceSchema("digital-ct");
+export const petCtPage = imagingServiceSchema("pet-ct");
+export const spectCtPage = imagingServiceSchema("spect-ct");

@@ -38,6 +38,10 @@ const MOLECULAR_IMAGING_OPTIONS: { value: string; label: string; field?: keyof I
   { value: "nm-i123-thyroid", label: "Nuclear Medicine – I-123 Thyroid Uptake and SPECT-CT" },
   { value: "nm-parathyroid", label: "Nuclear Medicine – Parathyroid Sestamibi SPECT-CT" },
   { value: "nm-bone-scan", label: "Nuclear Medicine – Whole Body Bone Scan SPECT-CT" },
+  { value: "nm-bone-scan-lumbar", label: "Nuclear Medicine – Targeted Lumbar Spine Bone Scan SPECT-CT" },
+  { value: "nm-thyroid-whole-body", label: "Nuclear Medicine – Thyroid Whole Body Scan SPECT-CT" },
+  { value: "nm-datscan", label: "Nuclear Medicine – DaTscan SPECT-CT" },
+  { value: "nm-cardiac-amyloid-pyp", label: "Nuclear Medicine – Cardiac Amyloid (Tc-99m PYP) SPECT-CT" },
   ...cardiacStudies,
   { value: "other", label: "Other" },
 ];

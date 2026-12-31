@@ -107,6 +107,20 @@ export default defineConfig({
                       .id("petCtPage")
                       .child(S.document().schemaType("petCtPage").documentId("petCtPage")),
                     S.listItem()
+                      .title("PET/CT exam pages")
+                      .id("petExamPages")
+                      .child(
+                        S.list()
+                          .title("PET/CT exam pages")
+                          .items([
+                            S.listItem().title("PSMA PET/CT").id("psmaPetPage").child(S.document().schemaType("psmaPetPage").documentId("psmaPetPage")),
+                            S.listItem().title("Amyloid PET").id("amyloidPetPage").child(S.document().schemaType("amyloidPetPage").documentId("amyloidPetPage")),
+                            S.listItem().title("Tau PET").id("tauPetPage").child(S.document().schemaType("tauPetPage").documentId("tauPetPage")),
+                            S.listItem().title("Cerianna PET/CT").id("ceriannaPetPage").child(S.document().schemaType("ceriannaPetPage").documentId("ceriannaPetPage")),
+                            S.listItem().title("FDG PET/CT").id("fdgPetPage").child(S.document().schemaType("fdgPetPage").documentId("fdgPetPage")),
+                          ])
+                      ),
+                    S.listItem()
                       .title("SPECT/CT")
                       .id("spectCtPage")
                       .child(S.document().schemaType("spectCtPage").documentId("spectCtPage")),
@@ -168,6 +182,11 @@ export default defineConfig({
           { route: "/molecular-imaging/digital-ct", type: "digitalCtPage" },
           { route: "/molecular-imaging/pet-ct", type: "petCtPage" },
           { route: "/molecular-imaging/spect-ct", type: "spectCtPage" },
+          { route: "/molecular-imaging/psma-pet", type: "psmaPetPage" },
+          { route: "/molecular-imaging/amyloid-pet", type: "amyloidPetPage" },
+          { route: "/molecular-imaging/tau-pet", type: "tauPetPage" },
+          { route: "/molecular-imaging/cerianna-pet", type: "ceriannaPetPage" },
+          { route: "/molecular-imaging/fdg-pet", type: "fdgPetPage" },
           { route: "/technology", type: "technologyPage" },
           { route: "/referral", type: "referralPage" },
           { route: "/contact", type: "contactPage" },

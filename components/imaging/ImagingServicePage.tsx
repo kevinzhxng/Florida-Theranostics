@@ -11,11 +11,31 @@ function Arrow({ className = "" }: { className?: string }) {
   return <svg className={`h-5 w-5 ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" /></svg>;
 }
 
+function DetailCards({ details, headingLevel: Heading, links = [], className = "" }: { details: ImagingPageContent["details"]; headingLevel: "h3" | "h4"; links?: ImagingPageContent["detailLinks"]; className?: string }) {
+  const linkByCard = new Map(links.map((link) => [details.findIndex((detail) => detail.title.toLowerCase().includes(link.match)), link]));
+  return (
+    <div className={`grid gap-5 md:grid-cols-2 ${className}`}>
+      {details.map((detail, index) => {
+        const link = linkByCard.get(index);
+        return <article key={detail.title} className="border border-navy/10 bg-warm-white p-6 md:p-8 md:last:odd:col-span-2">
+          <span className="mb-5 block text-xs font-sans font-medium tracking-widest text-[#276c73]">{String(index + 1).padStart(2, "0")}</span>
+          <Heading className="mb-4 text-2xl text-navy">{detail.title}</Heading>
+          <p className="text-base leading-relaxed text-text-muted">{detail.body}</p>
+          {link && <Link href={link.href} className="mt-5 inline-flex items-center gap-2 font-sans text-sm font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy">{link.label}<Arrow className="shrink-0" /></Link>}
+        </article>;
+      })}
+    </div>
+  );
+}
+
 export default function ImagingServicePage({ content, siteSettings }: { content: ImagingPageContent; siteSettings: SiteSettings | null }) {
   const examGroups = content.examGroups ?? [];
   const related = imagingPages[content.relatedKey];
+  const parent = content.parentKey ? imagingPages[content.parentKey] : undefined;
+  const glance = content.glance ?? [];
+  const uses = content.uses ?? [];
   const showExamNav = !content.highlight && examGroups.length > 0;
-  const linkedDetail = content.detailLink ? content.details.findIndex((detail) => detail.title.toLowerCase().includes(content.detailLink!.match)) : -1;
+  const prepGroups = content.prepGroups ?? [];
   const isFlyer = content.posterKind !== "photo";
   const phone = siteSettings?.phone || "(561) 847-3797";
   const address = siteSettings?.address || "431 University Blvd.\nJupiter, FL 33458";
@@ -30,7 +50,8 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: SITE_ORIGIN },
         { "@type": "ListItem", position: 2, name: "Advanced Imaging", item: `${SITE_ORIGIN}${IMAGING_PATH}` },
-        { "@type": "ListItem", position: 3, name: content.title, item: url },
+        ...(parent ? [{ "@type": "ListItem", position: 3, name: parent.shortTitle, item: `${SITE_ORIGIN}${IMAGING_PATH}/${parent.key}` }] : []),
+        { "@type": "ListItem", position: parent ? 4 : 3, name: content.title, item: url },
       ] },
     ],
   };
@@ -44,6 +65,7 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-sans text-text-muted">
             <Link href="/" className="hover:text-navy hover:underline">Home</Link><span aria-hidden="true">/</span>
             <Link href={IMAGING_PATH} className="hover:text-navy hover:underline">Advanced Imaging</Link><span aria-hidden="true">/</span>
+            {parent && <><Link href={`${IMAGING_PATH}/${parent.key}`} className="hover:text-navy hover:underline">{parent.shortTitle}</Link><span aria-hidden="true">/</span></>}
             <span aria-current="page" className="text-navy">{content.shortTitle}</span>
           </nav>
           <div className="grid items-center gap-10 py-10 md:py-14 lg:grid-cols-[1.12fr_0.88fr] lg:gap-16">
@@ -64,7 +86,7 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
               </div>
               <p className="mt-5 text-sm font-sans text-text-muted">Physician referrals & patient inquiries: <a href={phoneHref} className="whitespace-nowrap font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy">{phone}</a></p>
             </div>
-            {(content.posterSrc || content.highlight || showExamNav) && <div className="space-y-8">
+            {(content.posterSrc || content.highlight || showExamNav || glance.length > 0) && <div className="space-y-8">
             {content.posterSrc && <figure className={`mx-auto w-full ${isFlyer ? "max-w-[390px] lg:max-w-[420px]" : "max-w-xl"}`}>
               <a href={content.posterFullSrc ?? content.posterSrc} target="_blank" rel="noopener noreferrer" className="group block overflow-hidden rounded-sm border border-navy/10 bg-white p-2 shadow-[0_16px_50px_-20px_rgba(26,35,50,0.35)] focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-4" aria-label={`View the full-size ${content.shortTitle} ${isFlyer ? `physician ${content.posterKind}` : "photo"} (opens in a new tab)`}>
                 <Image src={content.posterSrc} alt={content.posterAlt ?? content.title} width={content.posterWidth} height={content.posterHeight} priority sizes={isFlyer ? "(max-width: 640px) 90vw, 420px" : "(max-width: 640px) 90vw, 576px"} className="h-auto w-full" />
@@ -78,6 +100,15 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
               <p className="mt-4 text-base leading-relaxed text-warm-white/85">{content.highlight.body}</p>
               <p className="mt-6 border-t border-warm-white/20 pt-6 text-base leading-relaxed text-warm-white/85">{content.highlight.explainer}</p>
               {examGroups.length > 0 && <a href="#exams" className="mt-6 inline-flex items-center gap-2 font-sans text-sm text-[#9bd1cc] underline-offset-4 hover:underline">See the {content.examsTitle}<Arrow className="rotate-90" /></a>}
+            </aside>}
+            {glance.length > 0 && <aside aria-labelledby="imaging-glance-title" className="mx-auto w-full max-w-xl border border-navy/10 bg-warm-white p-6 shadow-[0_16px_50px_-20px_rgba(26,35,50,0.35)] sm:p-8">
+              <h2 id="imaging-glance-title" className="mb-5 font-serif text-2xl text-navy">{content.glanceTitle}</h2>
+              <dl className="font-sans text-sm">
+                {glance.map((item) => <div key={item.label} className="grid gap-1 border-t border-navy/10 py-3.5 sm:grid-cols-[9rem_1fr] sm:gap-4">
+                  <dt className="font-medium text-[#276c73]">{item.label}</dt>
+                  <dd className="leading-relaxed text-navy">{item.value}</dd>
+                </div>)}
+              </dl>
             </aside>}
             {showExamNav && <nav aria-label="Exam areas" className="mx-auto w-full max-w-md border border-navy/10 bg-warm-white p-6 shadow-[0_16px_50px_-20px_rgba(26,35,50,0.35)] sm:p-8">
               <div className="mb-5 flex items-center gap-4">
@@ -143,20 +174,35 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
         </Container>
       </section>}
 
+      {uses.length > 0 && <section className="border-t border-navy/10 bg-white py-14 md:py-20" aria-labelledby="imaging-uses-title">
+        <Container>
+          <div className="mb-10 max-w-3xl">
+            <h2 id="imaging-uses-title" className="mb-4 text-3xl text-navy md:text-4xl">{content.usesTitle}</h2>
+            <p className="text-base leading-relaxed text-text-muted md:text-lg">{content.usesIntro}</p>
+          </div>
+          <div className="grid gap-x-16 gap-y-10 md:grid-cols-2">
+            {uses.map((use) => <article key={use.title} className="border-t border-[#388c8d] pt-5">
+              <h3 className="mb-3 text-2xl text-navy">{use.title}</h3>
+              <p className="text-base leading-relaxed text-text-muted">{use.body}</p>
+              {use.href && use.linkLabel && <Link href={use.href} className="mt-4 inline-flex items-center gap-2 font-sans text-sm font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy">{use.linkLabel}<Arrow className="shrink-0" /></Link>}
+            </article>)}
+          </div>
+        </Container>
+      </section>}
+
       <section className="border-y border-navy/10 bg-[#edf3f3] py-14 md:py-20" aria-labelledby="imaging-details-title">
         <Container>
           <div className="mb-10 max-w-3xl">
             <h2 id="imaging-details-title" className="mb-4 text-3xl text-navy md:text-4xl">{content.detailsTitle}</h2>
             <p className="text-base leading-relaxed text-text-muted md:text-lg">{content.detailsIntro}</p>
           </div>
-          <div className="grid gap-5 md:grid-cols-2">
-            {content.details.map((detail, index) => <article key={detail.title} className="border border-navy/10 bg-warm-white p-6 md:p-8">
-              <span className="mb-5 block text-xs font-sans font-medium tracking-widest text-[#276c73]">{String(index + 1).padStart(2, "0")}</span>
-              <h3 className="mb-4 text-2xl text-navy">{detail.title}</h3>
-              <p className="text-base leading-relaxed text-text-muted">{detail.body}</p>
-              {content.detailLink && index === linkedDetail && <Link href={content.detailLink.href} className="mt-5 inline-flex items-center gap-2 font-sans text-sm font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy">{content.detailLink.label}<Arrow className="shrink-0" /></Link>}
-            </article>)}
-          </div>
+          {prepGroups.map((group, index) => <div key={group.title} id={`prep-${index + 1}`} className="mb-12 scroll-mt-32">
+            <h3 className="mb-5 border-b border-[#388c8d] pb-3 text-2xl text-navy md:text-3xl">{group.title}</h3>
+            {group.body && <p className="max-w-3xl text-base leading-relaxed text-text-muted md:text-lg">{group.body}</p>}
+            {group.items && group.items.length > 0 && <DetailCards details={group.items} headingLevel="h4" className={group.body ? "mt-6" : ""} />}
+          </div>)}
+          {prepGroups.length > 0 && content.detailsGroupTitle && <h3 className="mb-5 border-b border-[#388c8d] pb-3 text-2xl text-navy md:text-3xl">{content.detailsGroupTitle}</h3>}
+          <DetailCards details={content.details} headingLevel={prepGroups.length > 0 ? "h4" : "h3"} links={content.detailLinks} />
           <p className="mt-8 max-w-3xl text-sm leading-relaxed text-text-muted">{content.clinicalNote}</p>
         </Container>
       </section>
@@ -184,7 +230,7 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
 
       <section className="bg-warm-white py-9">
         <Container className="flex flex-col justify-between gap-4 sm:flex-row sm:flex-wrap">
-          <Link href={IMAGING_PATH} className="inline-flex items-center gap-2 text-sm font-sans text-navy hover:underline"><Arrow className="rotate-180" />Explore all Advanced Imaging services</Link>
+          <Link href={parent ? `${IMAGING_PATH}/${parent.key}` : IMAGING_PATH} className="inline-flex items-center gap-2 text-sm font-sans text-navy hover:underline"><Arrow className="rotate-180" />{parent ? `See all ${parent.shortTitle} exams` : "Explore all Advanced Imaging services"}</Link>
           <Link href={`${IMAGING_PATH}/${related.key}`} className="inline-flex items-center gap-2 text-sm font-sans text-navy hover:underline">{related.title}<Arrow /></Link>
         </Container>
       </section>

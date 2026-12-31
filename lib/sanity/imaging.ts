@@ -7,7 +7,7 @@ import type { SiteSettings } from "@/lib/types";
 
 const textFields = [
   "eyebrow", "title", "intro", "seoTitle", "seoDescription", "leadLabel", "leadTitle", "leadBody",
-  "mriComparison", "petComparison", "openingNote", "availabilityNote", "examsTitle", "examsIntro", "detailsTitle", "detailsIntro", "referralLabel", "referralTitle",
+  "mriComparison", "petComparison", "openingNote", "availabilityNote", "examsTitle", "examsIntro", "glanceTitle", "usesTitle", "usesIntro", "detailsTitle", "detailsIntro", "detailsGroupTitle", "referralLabel", "referralTitle",
   "referralIntro", "clinicalNote", "posterAlt", "posterCaption", "featureLabel", "featureTitle",
   "featureDescription", "featureLinkLabel", "petListingTitle", "petListingSubtitle", "petListingDescription",
 ] as const satisfies readonly (keyof ImagingPageContent)[];
@@ -15,6 +15,9 @@ const textFields = [
 type CmsImagingPage = Partial<Record<(typeof textFields)[number], string | null>> & {
   details?: ImagingPageContent["details"] | null;
   examGroups?: { title?: string | null; note?: string | null; exams?: { name?: string | null; note?: string | null; tag?: string | null; href?: string | null }[] | null }[] | null;
+  glance?: { label?: string | null; value?: string | null }[] | null;
+  uses?: { title?: string | null; body?: string | null; linkLabel?: string | null; href?: string | null }[] | null;
+  prepGroups?: { title?: string | null; body?: string | null; items?: ImagingPageContent["details"] | null }[] | null;
   schedulingOpen?: boolean | null;
   highlight?: Partial<Record<keyof ImagingHighlight, string | null>> | null;
   video?: { title?: string | null; description?: string | null; src?: string | null; posterSrc?: string | null } | null;
@@ -24,6 +27,8 @@ type CmsImagingPage = Partial<Record<(typeof textFields)[number], string | null>
 
 const imagingPageQuery = `*[_id == $pageType && _type == $pageType][0] {
   ${textFields.join(", ")}, showFeature, schedulingOpen, details[] { title, body },
+  glance[] { label, value }, uses[] { title, body, linkLabel, href },
+  prepGroups[] { title, body, items[] { title, body } },
   examGroups[] { title, note, exams[] { name, note, tag, href } },
   highlight { label, title, body, explainer },
   video { title, description, "src": file.asset->url, "posterSrc": thumbnail.asset->url },
@@ -75,6 +80,27 @@ export const getImagingPage = cache(async (key: ImagingPageKey) => {
           return title && exams.length ? [{ title, note: group.note?.trim() || undefined, exams }] : [];
         });
         if (groups.length) content.examGroups = groups;
+      }
+      if (data.glance?.length) {
+        const glance = data.glance.flatMap(({ label, value }) => label?.trim() && value?.trim() ? [{ label: label.trim(), value: value.trim() }] : []);
+        if (glance.length) content.glance = glance;
+      }
+      if (data.uses?.length) {
+        const uses = data.uses.flatMap((use) => {
+          const title = use.title?.trim();
+          const body = use.body?.trim();
+          return title && body ? [{ title, body, linkLabel: use.linkLabel?.trim() || undefined, href: use.href?.trim() || undefined }] : [];
+        });
+        if (uses.length) content.uses = uses;
+      }
+      if (data.prepGroups?.length) {
+        const prepGroups = data.prepGroups.flatMap((group) => {
+          const title = group.title?.trim();
+          const body = group.body?.trim() || undefined;
+          const items = (group.items ?? []).filter((item) => item.title?.trim() && item.body?.trim());
+          return title && (body || items.length) ? [{ title, body, items }] : [];
+        });
+        if (prepGroups.length) content.prepGroups = prepGroups;
       }
       if (data.details?.length) {
         const details = data.details.filter((item) => item.title?.trim() && item.body?.trim());

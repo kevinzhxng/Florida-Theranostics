@@ -8,7 +8,7 @@ import { molecularImagingPage } from "./molecularImagingPage";
 import { technologyPage } from "./technologyPage";
 import { referralPage } from "./referralPage";
 import { contactPage } from "./contactPage";
-import { fetPetPage, cardiacImagingPage, mriPage, digitalCtPage, petCtPage, spectCtPage } from "./imagingServicePages";
+import { fetPetPage, cardiacImagingPage, mriPage, digitalCtPage, petCtPage, spectCtPage, psmaPetPage, amyloidPetPage, tauPetPage, ceriannaPetPage, fdgPetPage } from "./imagingServicePages";
 
 export const schemaTypes = [
   navLink,
@@ -28,4 +28,9 @@ export const schemaTypes = [
   digitalCtPage,
   petCtPage,
   spectCtPage,
+  psmaPetPage,
+  amyloidPetPage,
+  tauPetPage,
+  ceriannaPetPage,
+  fdgPetPage,
 ];

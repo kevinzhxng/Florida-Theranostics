@@ -2,9 +2,15 @@ import type { ImagingDetail, ImagingPageContent, PetExamKey } from "./imaging-co
 
 // Clinical statements follow the FDA labels for each tracer and the clinic's own service list. Keep them within those limits when editing.
 
+const TIMING_LABEL = "Time from injection to imaging";
+
+/** The client's wording for exams that can use more than one tracer. Use it in both the summary box and the preparation section. */
+const TIMING_BY_TRACER =
+  "The time between your injection and the start of imaging depends on the tracer used. Our team will confirm the timing and any preparation instructions when you schedule.";
+
 const visit = (wait: string): ImagingDetail => ({
   title: "During your visit",
-  body: `The tracer is given through a vein. ${wait} For the scan, you lie still on a table that moves through a ring-shaped scanner. Our team will tell you how long to plan for.`,
+  body: `The tracer is given through a vein. ${wait} For the scan, you lie still on a table that moves through a ring-shaped scanner.`,
 });
 
 const pregnancy: ImagingDetail = {
@@ -60,8 +66,8 @@ export const petExamPages: Record<PetExamKey, ImagingPageContent> = {
     glance: [
       { label: "Looks for", value: "PSMA, a protein found at high levels on most prostate cancer cells" },
       { label: "Used for", value: "Prostate cancer" },
-      { label: "Tracer", value: "Illuccix® (Ga-68 PSMA-11)" },
-      { label: "Wait before the scan", value: "Usually about an hour after the injection" },
+      { label: "Tracer", value: "Illuccix, Pylarify or Posluma. We use the tracer requested by your referring physician." },
+      { label: TIMING_LABEL, value: TIMING_BY_TRACER },
     ],
     leadLabel: "About PSMA PET/CT",
     leadTitle: "A scan that targets prostate cancer cells.",
@@ -77,13 +83,13 @@ export const petExamPages: Record<PetExamKey, ImagingPageContent> = {
     ],
     detailsTitle: "Preparing for a PSMA PET/CT",
     details: [
-      visit("Imaging usually begins about an hour later, and you will be asked to empty your bladder just before it starts."),
+      visit(`${TIMING_BY_TRACER} You will be asked to empty your bladder just before imaging starts.`),
       { title: "Drinking water", body: "Drink plenty of water before your appointment unless you have been told to limit fluids. Keep drinking and use the restroom often for the first few hours afterward. This helps clear the tracer from your body." },
       { title: "Your treatments and medications", body: "Tell us about past and current prostate cancer treatment, including hormone therapy, surgery and radiation. Please check with our team before changing any medications." },
       clothing,
     ],
     referralIntro:
-      "Refer a patient for PSMA PET/CT or discuss a case with our team. Please include the diagnosis, recent PSA values, treatment history and prior imaging reports with the referral.",
+      "Refer a patient for PSMA PET/CT or discuss a case with our team. Please include the tracer you prefer, the diagnosis, recent PSA values, treatment history and prior imaging reports with the referral.",
     clinicalNote: clinicalNote("PSMA PET/CT"),
   },
   "amyloid-pet": {
@@ -103,8 +109,8 @@ export const petExamPages: Record<PetExamKey, ImagingPageContent> = {
     glance: [
       { label: "Looks for", value: "Beta-amyloid plaques in the brain" },
       { label: "Used for", value: "Adults with cognitive impairment" },
-      { label: "Tracer", value: "An amyloid PET tracer, given through a vein" },
-      { label: "Wait before the scan", value: "Depends on the tracer. Our team will confirm your timing" },
+      { label: "Tracer", value: "Amyvid, Neuraceq or Vizamyl. We select the tracer based on the referring neurologist’s preference." },
+      { label: TIMING_LABEL, value: TIMING_BY_TRACER },
     ],
     leadLabel: "About amyloid PET",
     leadTitle: "Seeing one of the changes behind Alzheimer’s disease.",
@@ -116,11 +122,11 @@ export const petExamPages: Record<PetExamKey, ImagingPageContent> = {
       { title: "Evaluating memory and thinking changes", body: "Helps physicians evaluate Alzheimer’s disease and other causes of cognitive decline in adults with cognitive impairment." },
       { title: "Considering amyloid-targeting treatment", body: "Helps identify patients who may be candidates for a treatment that targets amyloid. The treating physician decides whether treatment is appropriate." },
       { title: "If the scan is positive", body: "A positive scan means moderate to frequent plaques are present. It does not establish an Alzheimer’s diagnosis by itself. Plaques can also occur with other neurologic conditions and in some older adults with normal cognition." },
-      { title: "If the scan is negative", body: "A negative scan means few or no plaques were found. In patients who have not received amyloid-targeting treatment, that makes Alzheimer’s disease a less likely cause of symptoms. It does not rule out plaques developing later." },
+      { title: "If the scan is negative", body: "A negative scan shows little or no detectable amyloid plaque. Your physician will explain what that means in the context of your symptoms and treatment history." },
     ],
     detailsTitle: "Preparing for an amyloid PET scan",
     details: [
-      visit("A waiting period follows while it reaches the brain."),
+      visit(TIMING_BY_TRACER),
       { title: "Drinking water", body: "Drink water before and after your exam unless you have been told to limit fluids, and use the restroom often afterward. This helps clear the tracer from your body." },
       { title: "Medications and records", body: "Bring a list of current medications and any recent brain MRI or CT reports. Tell us if you have received an amyloid-targeting treatment. Please check with our team before changing any medications." },
       memoryVisit,
@@ -128,7 +134,7 @@ export const petExamPages: Record<PetExamKey, ImagingPageContent> = {
       pregnancy,
     ],
     referralIntro:
-      "Refer a patient for amyloid PET or discuss a case with our team. Please include the clinical question, cognitive evaluation, recent MRI or CT reports and any amyloid-targeting treatment with the referral.",
+      "Refer a patient for amyloid PET or discuss a case with our team. Please include the tracer you prefer, the clinical question, cognitive evaluation, recent MRI or CT reports and any amyloid-targeting treatment with the referral.",
     clinicalNote: clinicalNote("amyloid PET"),
   },
   "tau-pet": {
@@ -149,7 +155,7 @@ export const petExamPages: Record<PetExamKey, ImagingPageContent> = {
       { label: "Looks for", value: "Tau tangles in the brain" },
       { label: "Used for", value: "Adults with cognitive impairment being evaluated for Alzheimer’s disease" },
       { label: "Tracer", value: "Tauvid™ (flortaucipir F 18)" },
-      { label: "Wait before the scan", value: "Usually about 80 minutes after the injection" },
+      { label: TIMING_LABEL, value: "About 80 minutes after injection" },
     ],
     leadLabel: "About tau PET",
     leadTitle: "Where tau is, and how far it has spread.",
@@ -185,7 +191,7 @@ export const petExamPages: Record<PetExamKey, ImagingPageContent> = {
     eyebrow: "PET/CT for ER-positive breast cancer",
     title: "Cerianna™ PET/CT",
     intro:
-      "Cerianna PET/CT, also called FES PET, shows where estrogen receptor (ER)-positive breast cancer is present in the body. Florida Theranostics offers the exam in Jupiter for patients with recurrent or metastatic breast cancer.",
+      "Cerianna PET/CT helps identify areas of recurrent or metastatic breast cancer that express estrogen receptors.",
     seoTitle: "Cerianna (FES) PET/CT for Breast Cancer in Jupiter, FL",
     seoDescription:
       "Cerianna FES PET/CT in Jupiter, Florida for ER-positive recurrent or metastatic breast cancer. See when it is used, how to prepare and how to refer.",
@@ -193,12 +199,12 @@ export const petExamPages: Record<PetExamKey, ImagingPageContent> = {
       { label: "Looks for", value: "Estrogen receptors on breast cancer cells" },
       { label: "Used for", value: "Recurrent or metastatic breast cancer, together with biopsy" },
       { label: "Tracer", value: "Cerianna™ (fluoroestradiol F 18)" },
-      { label: "Wait before the scan", value: "Usually about 80 minutes after the injection" },
+      { label: TIMING_LABEL, value: "About 80 minutes after injection" },
     ],
     leadLabel: "About Cerianna PET/CT",
     leadTitle: "Estrogen receptors, seen across the body.",
     leadBody:
-      "Some breast cancers grow in response to estrogen. A biopsy checks for estrogen receptors in the one area that was sampled. The Cerianna tracer attaches to estrogen receptors, so a PET/CT scan can show ER-positive disease in several areas at once and add to what your care team has learned from biopsy.",
+      "Some breast cancers grow in response to estrogen. A biopsy checks for estrogen receptors in the one area that was sampled. The Cerianna tracer attaches to estrogen receptors, so a PET/CT scan, also called FES PET, can show estrogen receptor (ER)-positive disease in several areas at once and add to what your care team has learned from biopsy.",
     usesTitle: "When Cerianna PET/CT is used",
     usesIntro: "Your oncologist may order this exam to learn more about breast cancer that has returned or spread.",
     uses: [
@@ -210,7 +216,7 @@ export const petExamPages: Record<PetExamKey, ImagingPageContent> = {
     detailsTitle: "Preparing for a Cerianna PET/CT",
     details: [
       visit("Imaging usually begins about 80 minutes later."),
-      { title: "Hormone therapy", body: "Some breast cancer medications, including tamoxifen, fulvestrant and elacestrant, can affect the scan for weeks or months after the last dose. Tell us what you take, and when you last took it, when scheduling. Do not stop or change treatment unless your oncologist tells you to." },
+      { title: "Hormone therapy", body: "Tell us when scheduling about any current or recent breast cancer hormone therapy and when you took your last dose. Some of these medications, including tamoxifen, fulvestrant and elacestrant, can affect the scan for weeks or months. Please speak with your oncologist before changing treatment." },
       { title: "Drinking water", body: "Drink water before your appointment unless you have been told to limit fluids. Keep drinking and use the restroom often for the first few hours afterward. This helps clear the tracer from your body." },
       clothing,
       pregnancy,
@@ -226,42 +232,49 @@ export const petExamPages: Record<PetExamKey, ImagingPageContent> = {
     shortTitle: "FDG PET/CT",
     relatedKey: "psma-pet",
     referralHref: "/referral",
-    eyebrow: "PET/CT for cancer imaging",
+    eyebrow: "PET/CT for cancer, brain & heart",
     title: "FDG PET/CT",
     intro:
-      "FDG PET/CT shows how tissues use sugar, which can help reveal active cancer. Florida Theranostics offers the exam in Jupiter to help your care team stage many types of cancer and see how treatment is working.",
-    seoTitle: "FDG PET/CT Cancer Imaging in Jupiter, FL",
+      "FDG PET/CT shows how tissues use sugar for energy. Florida Theranostics offers oncology FDG PET/CT, brain FDG PET, and cardiac FDG PET for myocardial viability in Jupiter.",
+    seoTitle: "FDG PET/CT in Jupiter, FL: Cancer, Brain & Heart",
     seoDescription:
-      "FDG PET/CT in Jupiter, Florida for cancer staging and treatment response. See how the scan works, how to prepare, and how to refer a patient.",
+      "Oncology FDG PET/CT, brain FDG PET and cardiac FDG PET for myocardial viability in Jupiter, Florida. How each exam is used and how to prepare.",
     glance: [
-      { label: "Looks for", value: "Areas of high sugar use, which can be a sign of active cancer" },
-      { label: "Used for", value: "Cancer staging and treatment response" },
+      { label: "Looks for", value: "How much sugar different tissues are using" },
+      { label: "Exams available", value: "Oncology FDG PET/CT, brain FDG PET, and cardiac FDG PET for myocardial viability" },
       { label: "Tracer", value: "FDG (fludeoxyglucose F 18), a form of glucose" },
-      { label: "Wait before the scan", value: "Usually about an hour after the injection" },
+      { label: TIMING_LABEL, value: "About one hour after injection for oncology FDG PET/CT. Our team will give you instructions for brain and cardiac exams." },
     ],
     leadLabel: "About FDG PET/CT",
     leadTitle: "A look at how cells use energy.",
     leadBody:
-      "All cells use glucose, a type of sugar, for energy. Many cancers use more of it than the tissue around them. FDG is a glucose-like tracer, so areas using more sugar stand out on the PET images. CT images taken in the same visit show exactly where those areas are.",
-    usesTitle: "When FDG PET/CT is used",
-    usesIntro: "Your physician may order this exam at different points in cancer care.",
+      "All cells use glucose, a type of sugar, for energy. FDG is a glucose-like tracer, so areas using more sugar stand out on the PET images, and CT images show exactly where those areas are. Many cancers use more sugar than the tissue around them. The same tracer can also show how the brain and heart muscle are using energy.",
+    usesTitle: "FDG PET exams we offer",
+    usesIntro: "Each exam has its own preparation. Choose yours to go straight to the instructions.",
     uses: [
-      { title: "Cancer staging", body: "Helps show where cancer is active and whether it has spread, so your care team can plan treatment." },
-      { title: "Treatment response", body: "Comparing scans over time can help your physician see how a cancer is responding to treatment." },
-      { title: "Understanding the results", body: "Infection, inflammation and healing tissue can also use more sugar, and some cancers use very little. Your physician considers the images together with your history, pathology and other tests." },
-      { title: "Brain and heart FDG studies", body: "FDG is also used to study brain metabolism and heart muscle viability. These exams have different preparation, so call us before following the steps on this page.", linkLabel: "Contact our team", href: "/contact" },
+      { title: "Oncology FDG PET/CT", body: "Helps show where cancer is active and whether it has spread, so your care team can plan treatment. Comparing scans over time can help your physician see how a cancer is responding.", linkLabel: "Prepare for an oncology exam", href: "#prep-1" },
+      { title: "Brain FDG PET", body: "Shows how different areas of the brain use glucose. Your physician considers the images together with your symptoms, examination and other tests.", linkLabel: "Prepare for a brain exam", href: "#prep-2" },
+      { title: "Cardiac FDG PET for myocardial viability", body: "Shows whether areas of weakened heart muscle are still using glucose, a sign that the muscle may still be viable. This exam is separate from FLYRCADO™ cardiac PET perfusion, which evaluates blood flow.", linkLabel: "Prepare for a cardiac viability exam", href: "#prep-3" },
+      { title: "Understanding the results", body: "In cancer imaging, infection, inflammation and healing tissue can also use more sugar, and some cancers use very little. Your physician considers the images together with your history, pathology and other tests." },
     ],
-    detailsTitle: "Preparing for an FDG PET/CT",
-    details: [
-      visit("You then rest quietly while it travels through the body, usually for about an hour."),
-      { title: "Food and water", body: "You will usually need to go several hours without food, though plain water is allowed. Our team will tell you when to stop eating." },
-      { title: "Exercise", body: "You may be asked to avoid strenuous exercise the day before. Active muscles use more sugar, which can affect the images." },
-      { title: "Diabetes and blood sugar", body: "Blood sugar can affect the images, so our team may check it before the scan. If you have diabetes, tell us when scheduling so we can give you instructions for your exam. Please check with our team before changing any medications." },
-      clothing,
-      pregnancy,
+    detailsTitle: "Preparing for your FDG exam",
+    prepGroups: [
+      {
+        title: "Oncology FDG PET/CT",
+        items: [
+          visit("You then rest quietly while it travels through the body. Imaging starts about one hour after injection."),
+          { title: "Food and water", body: "You will usually need to go several hours without food, though plain water is allowed. Our team will tell you when to stop eating." },
+          { title: "Exercise", body: "You may be asked to avoid strenuous exercise the day before. Active muscles use more sugar, which can affect the images." },
+          { title: "Diabetes and blood sugar", body: "Blood sugar can affect the images, so our team may check it before the scan. If you have diabetes, tell us when scheduling so we can give you instructions for your exam. Please check with our team before changing any medications." },
+        ],
+      },
+      { title: "Brain FDG PET", body: "Our scheduling team will give you preparation and timing instructions specific to your brain PET exam." },
+      { title: "Cardiac FDG PET for myocardial viability", body: "Our cardiac imaging team will give you specific instructions about food, blood sugar, and medications before your appointment. If you have diabetes, please tell us when you schedule." },
     ],
+    detailsGroupTitle: "For every FDG exam",
+    details: [clothing, pregnancy],
     referralIntro:
-      "Refer a patient for FDG PET/CT or discuss a case with our team. On the referral form, choose the FDG study you need. Please include the diagnosis, treatment history and prior imaging reports.",
+      "Refer a patient for FDG PET/CT or discuss a case with our team. On the referral form, choose the oncology, brain or myocardial viability study you need. Please include the diagnosis, treatment history and prior imaging reports.",
     clinicalNote: clinicalNote("FDG PET/CT"),
   },
 };

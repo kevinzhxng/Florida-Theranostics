@@ -56,6 +56,15 @@ function imagingServiceSchema(key: ImagingPageKey) {
       } : {}),
       detailsTitle: page.detailsTitle,
       detailsIntro: page.detailsIntro,
+      ...(page.prepGroups ? {
+        detailsGroupTitle: page.detailsGroupTitle,
+        prepGroups: page.prepGroups.map((group, index) => ({
+          _key: `prep-${index}`,
+          title: group.title,
+          body: group.body,
+          items: group.items?.map((item, itemIndex) => ({ _key: `item-${itemIndex}`, ...item })),
+        })),
+      } : {}),
       details: page.details.map((detail, index) => ({ _key: `detail-${index}`, ...detail })),
       referralIntro: page.referralIntro,
       referralLabel: page.referralLabel,
@@ -140,12 +149,27 @@ function imagingServiceSchema(key: ImagingPageKey) {
             defineField({ name: "title", title: "Heading", type: "string", validation: (R) => R.required() }),
             defineField({ name: "body", title: "Text", type: "text", validation: (R) => R.required() }),
             defineField({ name: "linkLabel", title: "Link text (optional)", type: "string" }),
-            defineField({ name: "href", title: "Link address (optional)", type: "string", description: "For example /therapies. Needs link text to appear.", validation: (R) => R.regex(/^(\/|https:\/\/)/, { name: "address starting with / or https://" }) }),
+            defineField({ name: "href", title: "Link address (optional)", type: "string", description: "For example /therapies, or #prep-1 for a section on this page. Needs link text to appear.", validation: (R) => R.regex(/^(\/|#|https:\/\/)/, { name: "address starting with /, # or https://" }) }),
           ], preview: { select: { title: "title" } } }],
         }),
       ] : []),
       defineField({ name: "detailsTitle", title: "Cards section heading", type: "string", group: "details" }),
       defineField({ name: "detailsIntro", title: "Cards section introduction", type: "text", group: "details" }),
+      ...(page.prepGroups ? [
+        defineField({
+          name: "prepGroups", title: "Preparation by exam", type: "array", group: "details",
+          description: "Links on this and other pages point to these sections by position (#prep-1, #prep-2, #prep-3), so keep their order.",
+          of: [{ type: "object", name: "imagingPrepGroup", fields: [
+            defineField({ name: "title", title: "Exam", type: "string", validation: (R) => R.required() }),
+            defineField({ name: "body", title: "Instructions (optional)", type: "text", rows: 3 }),
+            defineField({ name: "items", title: "Preparation cards (optional)", type: "array", of: [{ type: "object", name: "imagingPrepItem", fields: [
+              defineField({ name: "title", title: "Heading", type: "string", validation: (R) => R.required() }),
+              defineField({ name: "body", title: "Text", type: "text", validation: (R) => R.required() }),
+            ], preview: { select: { title: "title" } } }] }),
+          ], preview: { select: { title: "title" } } }],
+        }),
+        defineField({ name: "detailsGroupTitle", title: "Heading above the shared preparation cards", type: "string", group: "details" }),
+      ] : []),
       defineField({
         name: "details", title: hasExams || isExamPage ? "Preparation cards" : key === "fet-pet" ? "Clinical indication cards" : "Cardiac service cards", type: "array", group: "details",
         of: [{ type: "object", name: "imagingDetail", fields: [

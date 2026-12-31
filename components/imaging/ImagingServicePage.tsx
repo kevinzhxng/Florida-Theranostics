@@ -11,6 +11,23 @@ function Arrow({ className = "" }: { className?: string }) {
   return <svg className={`h-5 w-5 ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" /></svg>;
 }
 
+function DetailCards({ details, headingLevel: Heading, links = [], className = "" }: { details: ImagingPageContent["details"]; headingLevel: "h3" | "h4"; links?: ImagingPageContent["detailLinks"]; className?: string }) {
+  const linkByCard = new Map(links.map((link) => [details.findIndex((detail) => detail.title.toLowerCase().includes(link.match)), link]));
+  return (
+    <div className={`grid gap-5 md:grid-cols-2 ${className}`}>
+      {details.map((detail, index) => {
+        const link = linkByCard.get(index);
+        return <article key={detail.title} className="border border-navy/10 bg-warm-white p-6 md:p-8 md:last:odd:col-span-2">
+          <span className="mb-5 block text-xs font-sans font-medium tracking-widest text-[#276c73]">{String(index + 1).padStart(2, "0")}</span>
+          <Heading className="mb-4 text-2xl text-navy">{detail.title}</Heading>
+          <p className="text-base leading-relaxed text-text-muted">{detail.body}</p>
+          {link && <Link href={link.href} className="mt-5 inline-flex items-center gap-2 font-sans text-sm font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy">{link.label}<Arrow className="shrink-0" /></Link>}
+        </article>;
+      })}
+    </div>
+  );
+}
+
 export default function ImagingServicePage({ content, siteSettings }: { content: ImagingPageContent; siteSettings: SiteSettings | null }) {
   const examGroups = content.examGroups ?? [];
   const related = imagingPages[content.relatedKey];
@@ -18,7 +35,7 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
   const glance = content.glance ?? [];
   const uses = content.uses ?? [];
   const showExamNav = !content.highlight && examGroups.length > 0;
-  const linkedDetail = content.detailLink ? content.details.findIndex((detail) => detail.title.toLowerCase().includes(content.detailLink!.match)) : -1;
+  const prepGroups = content.prepGroups ?? [];
   const isFlyer = content.posterKind !== "photo";
   const phone = siteSettings?.phone || "(561) 847-3797";
   const address = siteSettings?.address || "431 University Blvd.\nJupiter, FL 33458";
@@ -179,14 +196,13 @@ export default function ImagingServicePage({ content, siteSettings }: { content:
             <h2 id="imaging-details-title" className="mb-4 text-3xl text-navy md:text-4xl">{content.detailsTitle}</h2>
             <p className="text-base leading-relaxed text-text-muted md:text-lg">{content.detailsIntro}</p>
           </div>
-          <div className="grid gap-5 md:grid-cols-2">
-            {content.details.map((detail, index) => <article key={detail.title} className="border border-navy/10 bg-warm-white p-6 md:p-8 md:last:odd:col-span-2">
-              <span className="mb-5 block text-xs font-sans font-medium tracking-widest text-[#276c73]">{String(index + 1).padStart(2, "0")}</span>
-              <h3 className="mb-4 text-2xl text-navy">{detail.title}</h3>
-              <p className="text-base leading-relaxed text-text-muted">{detail.body}</p>
-              {content.detailLink && index === linkedDetail && <Link href={content.detailLink.href} className="mt-5 inline-flex items-center gap-2 font-sans text-sm font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy">{content.detailLink.label}<Arrow className="shrink-0" /></Link>}
-            </article>)}
-          </div>
+          {prepGroups.map((group, index) => <div key={group.title} id={`prep-${index + 1}`} className="mb-12 scroll-mt-32">
+            <h3 className="mb-5 border-b border-[#388c8d] pb-3 text-2xl text-navy md:text-3xl">{group.title}</h3>
+            {group.body && <p className="max-w-3xl text-base leading-relaxed text-text-muted md:text-lg">{group.body}</p>}
+            {group.items && group.items.length > 0 && <DetailCards details={group.items} headingLevel="h4" className={group.body ? "mt-6" : ""} />}
+          </div>)}
+          {prepGroups.length > 0 && content.detailsGroupTitle && <h3 className="mb-5 border-b border-[#388c8d] pb-3 text-2xl text-navy md:text-3xl">{content.detailsGroupTitle}</h3>}
+          <DetailCards details={content.details} headingLevel={prepGroups.length > 0 ? "h4" : "h3"} links={content.detailLinks} />
           <p className="mt-8 max-w-3xl text-sm leading-relaxed text-text-muted">{content.clinicalNote}</p>
         </Container>
       </section>

@@ -14,6 +14,13 @@ export interface ImagingUse extends ImagingDetail {
   href?: string;
 }
 
+/** Preparation for one exam on a page that covers several: a short instruction, cards, or both. */
+export interface ImagingPrepGroup {
+  title: string;
+  body?: string;
+  items?: ImagingDetail[];
+}
+
 export interface ImagingGlanceItem {
   label: string;
   value: string;
@@ -87,9 +94,13 @@ export interface ImagingPageContent {
   uses?: ImagingUse[];
   detailsTitle: string;
   detailsIntro: string;
+  /** Shown before the detail cards, each with its own #prep-N address. */
+  prepGroups?: ImagingPrepGroup[];
+  /** Heading for the detail cards when prepGroups come first. */
+  detailsGroupTitle?: string;
   details: ImagingDetail[];
-  /** Adds a link to the first detail card whose heading contains `match`, so it survives CMS edits to the cards. */
-  detailLink?: { match: string; label: string; href: string };
+  /** Each adds a link to the first detail card whose heading contains `match`, so it survives CMS edits to the cards. */
+  detailLinks?: { match: string; label: string; href: string }[];
   referralIntro: string;
   referralLabel: string;
   referralTitle: string;
@@ -213,7 +224,7 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
       "Different studies answer different questions. Calcium scoring assesses calcified plaque, CCTA shows coronary anatomy, Cleerly adds quantitative plaque analysis, and PET myocardial perfusion imaging evaluates blood flow. Our team works with referring physicians to select the appropriate study and support informed clinical decisions.",
     detailsTitle: "A comprehensive cardiac imaging program",
     detailsIntro:
-      "Four complementary capabilities, with a shared focus on clearer answers and care tailored to the patient.",
+      "Five complementary capabilities, with a shared focus on clearer answers and care tailored to the patient.",
     details: [
       {
         title: "Coronary calcium score",
@@ -231,8 +242,15 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
         title: "Flyrcado™ PET myocardial perfusion",
         body: "Rest and stress PET imaging with flurpiridaz F 18 evaluates myocardial perfusion in adults with known or suspected coronary artery disease. It helps the physician assess blood flow and evaluate myocardial ischemia and infarction.",
       },
+      {
+        title: "Cardiac FDG PET for myocardial viability",
+        body: "Shows whether areas of weakened heart muscle are still using glucose, a sign that the muscle may still be viable. It answers a different question from a perfusion exam and has its own preparation.",
+      },
     ],
-    detailLink: { match: "flyrcado", label: "See cardiac PET on our PET/CT page", href: `${IMAGING_PATH}/pet-ct#exams-3` },
+    detailLinks: [
+      { match: "flyrcado", label: "See cardiac PET on our PET/CT page", href: `${IMAGING_PATH}/pet-ct#exams-3` },
+      { match: "viability", label: "About cardiac FDG PET and how to prepare", href: `${IMAGING_PATH}/fdg-pet#prep-3` },
+    ],
     referralLabel: "Collaborative care. Clear next steps.",
     referralTitle: "Refer a patient or discuss a case.",
     referralIntro:
@@ -496,7 +514,7 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
       {
         title: "Cancer imaging",
         exams: [
-          { name: "FDG PET/CT", note: "Cancer staging and treatment response", href: `${IMAGING_PATH}/fdg-pet` },
+          { name: "Oncology FDG PET/CT", note: "Cancer staging and treatment response", href: `${IMAGING_PATH}/fdg-pet` },
           { name: "PSMA PET/CT", note: "Prostate cancer", href: `${IMAGING_PATH}/psma-pet` },
           { name: "Cerianna™ PET/CT", note: "Estrogen receptor (ER)-positive breast cancer", href: `${IMAGING_PATH}/cerianna-pet` },
           { name: "Pixclara™ FET PET", note: "Glioma", href: `${IMAGING_PATH}/fet-pet` },
@@ -508,12 +526,14 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
         exams: [
           { name: "Amyloid PET", note: "Shows amyloid plaques, for Alzheimer’s disease evaluation", href: `${IMAGING_PATH}/amyloid-pet` },
           { name: "Tau PET", note: "Shows tau tangles, for Alzheimer’s disease evaluation", href: `${IMAGING_PATH}/tau-pet` },
+          { name: "Brain FDG PET", note: "Shows how different areas of the brain use glucose", href: `${IMAGING_PATH}/fdg-pet#prep-2` },
         ],
       },
       {
         title: "Cardiac imaging",
         exams: [
           { name: "FLYRCADO™ (flurpiridaz F 18) cardiac PET", note: "Myocardial perfusion imaging, which evaluates blood flow to the heart muscle", href: `${IMAGING_PATH}/cardiac-imaging` },
+          { name: "Cardiac FDG PET", note: "Myocardial viability", href: `${IMAGING_PATH}/fdg-pet#prep-3` },
         ],
       },
     ],
@@ -525,12 +545,12 @@ export const imagingPages: Record<ImagingPageKey, ImagingPageContent> = {
         body: "The tracer is usually given through a vein. Most exams then include a waiting period while it travels through the body. For the scan, you lie still on a table that moves through a ring-shaped scanner. Our team will tell you how long to plan for.",
       },
       {
-        title: "FDG PET/CT",
-        body: "You will usually need to go several hours without food, though plain water is allowed. You may also be asked to avoid strenuous exercise the day before. Blood sugar can affect the images, so our team may check it before the scan. Other PET exams have their own instructions.",
+        title: "Oncology FDG PET/CT",
+        body: "You will usually need to go several hours without food, though plain water is allowed. You may also be asked to avoid strenuous exercise the day before. Blood sugar can affect the images, so our team may check it before the scan. Brain FDG, cardiac FDG and other PET exams have their own instructions.",
       },
       {
         title: "Cardiac PET",
-        body: "Please follow our team’s instructions on caffeine, food and medications before your exam. Cardiac PET compares blood flow at rest and under stress, using medicine or exercise.",
+        body: "Please follow our team’s instructions on caffeine, food and medications before your exam. Cardiac PET perfusion compares blood flow at rest and under stress, using medicine or exercise.",
       },
       {
         title: "Diabetes",
